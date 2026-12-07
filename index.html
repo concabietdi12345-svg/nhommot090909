@@ -1,1106 +1,1152 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NHÓM MỘT</title>
-  
-  <!-- Tailwind CSS & Lucide Icons -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-  
-  <!-- Firebase SDK (Compat) -->
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NHÓM MỘT</title>
 
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-    body { font-family: 'Inter', sans-serif; }
-    .pixel-font { font-family: 'VT323', monospace; }
-    .pixel-box {
-      border: 3px solid #1e293b;
-      box-shadow: 3px 3px 0px #1e293b;
-    }
-    .pixel-btn {
-      border: 2px solid #1e293b;
-      box-shadow: 2px 2px 0px #1e293b;
-      transition: all 0.1s;
-    }
-    .pixel-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 0px 0px 0px #1e293b;
-    }
-    canvas { image-rendering: pixelated; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fadeIn 0.2s ease-in-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,sans-serif}
+.pixel-font{font-family:VT323,monospace}
+.pixel-box{border:3px solid #1e293b;box-shadow:3px 3px 0 #1e293b}
+.pixel-btn{border:2px solid #1e293b;box-shadow:2px 2px 0 #1e293b;transition:all .1s}
+.pixel-btn:active{transform:translate(2px,2px);box-shadow:none}
+canvas{image-rendering:pixelated}
+.tab-content{display:none}
+.tab-content.active{display:block;animation:fadeIn .2s ease-in-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* BÀI TẬP KÉO THẢ */
+.assignment-card{cursor:grab;user-select:none}
+.assignment-card:active{cursor:grabbing}
+.assignment-card.dragging{opacity:.35;outline:2px dashed #10b981}
+.assignment-card.drag-over{border:2px dashed #059669;background:#ecfdf5}
+.drag-handle{cursor:grab;touch-action:none}
+
+/* TRANG SOẠN BÀI RỘNG */
+#assignmentDetailView{width:100%}
+.assignment-paper{width:100%;max-width:1100px;margin:0 auto}
+.assignment-editor{min-height:360px;resize:vertical;line-height:1.8;font-size:15px}
+.assignment-section{width:100%;padding:24px;border-radius:14px}
+@media(max-width:640px){.assignment-section{padding:14px}.assignment-editor{min-height:280px}}
+
+/* GÓC RIÊNG V3 - CSS ĐƯỢC GIỚI HẠN TRONG HỒ SƠ */
+.corner-root{
+ --ca:#69b99a;--cp:#dff4e9;--cpage:#edf7f0;
+ --csky:#eaf7ee;--cground:#cfe5d4;--cfloor:#dcecdf;
+ color:#26372e;font-family:Inter,Arial,sans-serif;
+}
+.corner-root .c-profile,.corner-root .c-card{background:#fff;border:1px solid #dce8e1;border-radius:15px;overflow:hidden}
+.corner-root .c-cover{height:190px;background:linear-gradient(120deg,#79c5a3,#e3eedb);background-size:cover;background-position:center}
+.corner-root .c-identity{padding:0 26px 26px}
+.corner-root .c-avatar{width:118px;height:118px;object-fit:cover;border:5px solid white;border-radius:22px;margin-top:-58px;position:relative;background:#e8f3ec}
+.corner-root .c-name{font-size:29px;font-weight:800;margin-top:8px}
+.corner-root .c-role{font-size:12px;color:#8b9a91;margin-top:3px}
+.corner-root .c-quote{margin-top:13px;background:var(--cp);border-left:4px solid var(--ca);padding:12px 15px;border-radius:0 8px 8px 0;color:#4e6759;font-style:italic}
+.corner-root .c-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.corner-root .c-chip{font-size:12px;border:1px solid #dce8e1;padding:7px 10px;border-radius:20px}
+.corner-root .c-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:15px;margin-top:16px}
+.corner-root .c-card{padding:19px;min-height:155px}
+.corner-root .c-card h4{margin:0 0 11px;font-size:15px;font-weight:700}
+.corner-root .c-description{white-space:pre-wrap;line-height:1.75;color:#53675c;font-size:14px;min-height:75px;overflow-wrap:anywhere}
+.corner-root .c-list{display:grid;gap:8px}
+.corner-root .c-achievement{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid #dce8e1;border-radius:8px;background:var(--cpage);font-size:13px;line-height:1.5}
+.corner-root .c-num{font-weight:800;color:var(--ca);min-width:18px}
+.corner-root .c-todo{display:flex;gap:9px;align-items:flex-start;padding:8px 2px;border-bottom:1px dashed #dce8e1;font-size:13px;line-height:1.45}
+.corner-root .c-todo input{accent-color:var(--ca);margin-top:2px;width:16px;height:16px}
+.corner-root .c-todo.done span{text-decoration:line-through;color:#91a097}
+.corner-root .c-empty{font-size:12px;color:#91a097;padding:10px 0}
+.corner-root .c-spotify{width:100%;height:152px;border:0;border-radius:10px}
+.corner-root .c-music-empty{padding:18px;border:1px dashed #a8c8b4;border-radius:9px;background:#f1f8f3;font-size:12px;color:#567261;text-align:center}
+.corner-root .c-pet-stage{height:230px;position:relative;overflow:hidden;border:1px solid #dce8e1;border-radius:12px;background:linear-gradient(var(--csky) 0 70%,var(--cground) 70%);margin-top:8px}
+.corner-root .c-pet-stage:before{content:"";position:absolute;left:0;right:0;bottom:0;height:68px;background:repeating-linear-gradient(90deg,var(--cground) 0 22px,var(--cfloor) 22px 44px)}
+.corner-root .c-pet-sprite{position:absolute;width:80px;height:80px;left:10%;top:42%;image-rendering:pixelated;transition:left 2.8s linear,top 2.8s ease-in-out;z-index:2;filter:drop-shadow(3px 4px 0 #35513b22)}
+.corner-root .c-pet-sprite svg{width:100%;height:100%;image-rendering:pixelated;overflow:visible}
+.corner-root .c-pet-label{position:absolute;bottom:10px;left:12px;font-size:11px;color:#26372e;opacity:.7;z-index:3}
+.corner-root .c-favorite-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.corner-root .c-favorite-item{border:1px solid #dce8e1;border-radius:12px;overflow:hidden;background:var(--cpage)}
+.corner-root .c-favorite-img{display:block;width:100%;height:250px;object-fit:contain;background:var(--cpage)}
+.corner-root .c-favorite-caption{padding:12px 14px;font-size:14px;font-weight:600;min-height:44px}
+.corner-root .c-btn{border:2px solid #26372e;box-shadow:3px 3px #26372e;border-radius:7px;background:#fff;padding:8px 11px;font-weight:700;cursor:pointer;color:#26372e;font-size:12px}
+.corner-root .c-btn.primary{background:var(--cp)}
+.corner-root .c-modal{display:none;position:fixed;inset:0;background:#13251c99;z-index:80;align-items:center;justify-content:center;padding:16px}
+.corner-root .c-modal.show{display:flex}
+.corner-root .c-dialog{background:white;padding:21px;border:2px solid #26372e;box-shadow:5px 5px #26372e;border-radius:13px;width:min(650px,100%);max-height:90vh;overflow:auto}
+.corner-root .c-dialog h3{font-size:19px;font-weight:800;margin:0 0 4px}
+.corner-root .c-sub{font-size:12px;color:#819087;margin:0 0 15px}
+.corner-root .c-field{margin:13px 0}
+.corner-root .c-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+.corner-root .c-field input,.corner-root .c-field textarea{width:100%;padding:10px;border:1px solid #dce8e1;border-radius:8px;font:inherit;font-size:13px;background:#fff;color:#26372e}
+.corner-root .c-field textarea{min-height:110px;resize:vertical;line-height:1.6}
+.corner-root .c-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.corner-root .c-swatches,.corner-root .c-icons,.corner-root .c-pet-options{display:flex;gap:9px;flex-wrap:wrap}
+.corner-root .c-swatch{width:29px;height:29px;border:2px solid white;outline:1px solid #9aa99f;border-radius:50%;cursor:pointer}
+.corner-root .c-swatch.sel{outline:3px solid #26372e}
+.corner-root .c-icons button,.corner-root .c-pet-choice{border:1px solid #dce8e1;border-radius:8px;background:white;padding:8px 10px;cursor:pointer;font-size:19px}
+.corner-root .c-icons button.sel,.corner-root .c-pet-choice.sel{background:var(--cp);outline:2px solid var(--ca)}
+.corner-root .c-pet-choice{display:flex;align-items:center;gap:7px;font-size:12px}
+.corner-root .c-pet-choice svg{width:40px;height:40px;image-rendering:pixelated}
+.corner-root .c-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.corner-root .c-mini-add{display:flex;gap:7px;margin-top:8px}
+.corner-root .c-mini-add input{min-width:0;flex:1}
+.corner-root .c-favorite-edit{display:grid;gap:7px;margin-top:9px}
+.corner-root .c-favorite-row{display:flex;align-items:center;gap:9px;padding:7px;border:1px solid #dce8e1;border-radius:8px;font-size:12px}
+.corner-root .c-favorite-row img{width:42px;height:42px;object-fit:cover;border-radius:6px}
+.corner-root .c-favorite-row span{flex:1}
+.corner-root .c-drop{position:fixed;top:-40px;z-index:90;pointer-events:none;font-size:25px;animation:c-fall 1.8s ease-in forwards}
+@keyframes c-fall{to{transform:translateY(110vh) rotate(250deg);opacity:.2}}
+@media(max-width:700px){
+ .corner-root .c-grid{grid-template-columns:1fr}
+ .corner-root .c-cover{height:155px}
+ .corner-root .c-name{font-size:25px}
+ .corner-root .c-two{grid-template-columns:1fr}
+ .corner-root .c-pet-stage{height:205px}
+}
+</style>
 </head>
+
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- HEADER / NAVIGATION -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 gap-2">
-        
-        <!-- Logo & Brand Name -->
-        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
-          <div id="brandLogoContainer" class="w-10 h-10 rounded-xl overflow-hidden bg-emerald-500 text-white flex items-center justify-center font-bold text-xl shadow-md border border-emerald-400">
-            N
-          </div>
-          <div class="hidden sm:block">
-            <h1 id="brandNameDisplay" class="font-bold text-lg text-slate-900 leading-tight">Nhóm Một Phá</h1>
-            <p id="brandSloganDisplay" class="text-xs text-slate-500">Đồng bộ nhóm thời gian thực</p>
-          </div>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <nav class="flex items-center gap-1 sm:gap-2">
-          <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-emerald-600 bg-emerald-50">
-            <i data-lucide="home" class="w-4 h-4"></i>
-            <span class="hidden md:inline">Trang Chủ</span>
-          </button>
-          
-          <button onclick="switchTab('assignments')" id="nav-assignments" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
-            <span class="hidden md:inline">Bài Tập</span>
-          </button>
-
-          <button onclick="switchTab('presentations')" id="nav-presentations" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
-            <i data-lucide="presentation" class="w-4 h-4"></i>
-            <span class="hidden md:inline">Thuyết Trình</span>
-          </button>
-
-          <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
-            <i data-lucide="settings" class="w-4 h-4"></i>
-            <span class="hidden md:inline">Cài Đặt</span>
-          </button>
-        </nav>
-
-        <!-- ĐĂNG NHẬP GOOGLE TOÀN TRANG WEB (HEADER) -->
-        <div id="globalAuthContainer" class="flex items-center gap-2">
-          <button onclick="loginWithGoogle()" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
-            <img src="https://www.google.com/favicon.ico" class="w-4 h-4">
-            <span>Đăng nhập Google</span>
-          </button>
-        </div>
-
-      </div>
+<header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="flex items-center justify-between h-16 gap-2">
+   <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+    <div id="brandLogoContainer" class="w-10 h-10 rounded-xl overflow-hidden bg-emerald-500 text-white flex items-center justify-center font-bold text-xl shadow-md border border-emerald-400">N</div>
+    <div class="hidden sm:block">
+     <h1 id="brandNameDisplay" class="font-bold text-lg text-slate-900 leading-tight">Nhóm Một Phá</h1>
+     <p id="brandSloganDisplay" class="text-xs text-slate-500">Đồng bộ nhóm thời gian thực</p>
     </div>
-  </header>
+   </div>
 
-  <!-- MAIN CONTENT CONTAINER -->
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+   <nav class="flex items-center gap-1 sm:gap-2">
+    <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-emerald-600 bg-emerald-50"><i data-lucide="home" class="w-4 h-4"></i><span class="hidden md:inline">Trang Chủ</span></button>
+    <button onclick="switchTab('assignments')" id="nav-assignments" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-600 hover:bg-slate-100"><i data-lucide="book-open" class="w-4 h-4"></i><span class="hidden md:inline">Bài Tập</span></button>
+    <button onclick="switchTab('presentations')" id="nav-presentations" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-600 hover:bg-slate-100"><i data-lucide="presentation" class="w-4 h-4"></i><span class="hidden md:inline">Thuyết Trình</span></button>
+    <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-600 hover:bg-slate-100"><i data-lucide="settings" class="w-4 h-4"></i><span class="hidden md:inline">Cài Đặt</span></button>
+   </nav>
 
-    <!-- TAB 1: TRANG CHỦ -->
-    <section id="tab-home" class="tab-content active space-y-8">
-      <!-- Banner Giới thiệu nhóm -->
-      <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-        <div class="relative z-10 max-w-3xl space-y-3">
-          <span class="bg-white/20 text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm inline-block">Thông Tin Hoạt Động</span>
-          <h2 id="homeGroupName" class="text-2xl sm:text-4xl font-extrabold tracking-tight">Nhóm Một Phá</h2>
-          <p id="homeGroupSlogan" class="text-emerald-100 italic text-sm sm:text-base">"Cùng nhau chinh phục tri thức!"</p>
-          
-          <div class="pt-2 border-t border-white/20 flex flex-wrap gap-4 text-xs sm:text-sm text-emerald-100">
-            <div><strong class="text-white">Môn học:</strong> <span id="homeTopic">Khoa học & Học tập</span></div>
-          </div>
-          <p id="homeDescription" class="text-sm text-emerald-50/90 leading-relaxed pt-1">
-            Trang web lưu trữ bài tập, nội dung ôn luyện và tài liệu chung của nhóm.
-          </p>
-        </div>
-      </div>
+   <div id="globalAuthContainer" class="flex items-center gap-2">
+    <button onclick="loginWithGoogle()" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm transition"><img src="https://www.google.com/favicon.ico" class="w-4 h-4"><span>Đăng nhập Google</span></button>
+   </div>
+  </div>
+ </div>
+</header>
 
-      <!-- Giới thiệu 5 thành viên -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <i data-lucide="users" class="w-5 h-5 text-emerald-600"></i> Thành Viên Nhóm
-          </h3>
-          <span class="text-xs text-slate-500">(Bấm "Chỉnh sửa" để đổi tên, chức vụ hoặc avatar)</span>
-        </div>
+<main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <div id="membersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <!-- Rendered via JS -->
-        </div>
-      </div>
+<!-- TRANG CHỦ -->
+<section id="tab-home" class="tab-content active space-y-8">
+ <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+  <div class="relative z-10 max-w-3xl space-y-3">
+   <span class="bg-white/20 text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm inline-block">Thông Tin Hoạt Động</span>
+   <h2 id="homeGroupName" class="text-2xl sm:text-4xl font-extrabold tracking-tight">Nhóm Một Phá</h2>
+   <p id="homeGroupSlogan" class="text-emerald-100 italic text-sm sm:text-base">"Cùng nhau chinh phục tri thức!"</p>
+   <div class="pt-2 border-t border-white/20 flex flex-wrap gap-4 text-xs sm:text-sm text-emerald-100"><div><strong class="text-white">Môn học:</strong> <span id="homeTopic">Khoa học & Học tập</span></div></div>
+   <p id="homeDescription" class="text-sm text-emerald-50/90 leading-relaxed pt-1">Trang web lưu trữ bài tập, nội dung ôn luyện và tài liệu chung của nhóm.</p>
+  </div>
+ </div>
 
-      <!-- WIDGET POMODORO PIXEL THỎ & PIKACHU MOCHI -->
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <h3 class="text-xl font-bold text-rose-700 pixel-font tracking-wide flex items-center gap-2">
-            🐇 MUỐN ĂN THÌ PHẢI CÓ LÀM
-          </h3>
-          <div class="flex items-center gap-2 bg-amber-100 px-4 py-1.5 pixel-box text-xl font-bold text-amber-900 pixel-font">
-            <span>🍡 Kho Mochi cá nhân:</span>
-            <span id="totalMochiDisplay">0</span>
-          </div>
-        </div>
+ <div class="space-y-4">
+  <div class="flex items-center justify-between">
+   <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 text-emerald-600"></i> Thành Viên Nhóm</h3>
+   <span class="text-xs text-slate-500">(Bấm vào thành viên để xem hồ sơ và góc riêng)</span>
+  </div>
+  <div id="membersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+ </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-5 bg-pink-50/80 p-4 pixel-box flex flex-col justify-between relative">
-            <div class="flex justify-between text-xs mb-2 font-bold pixel-font">
-              <span id="statusText" class="text-pink-700">Thỏ đang cuộn tròn ngủ... 💤</span>
-              <span class="text-rose-600">Lần dừng: <strong id="pauseCountDisplay">0</strong>/3</span>
-            </div>
-            
-            <div class="bg-amber-50 w-full h-52 pixel-box flex items-center justify-center relative overflow-hidden">
-              <canvas id="mochiCanvas" width="320" height="150" class="w-full h-full"></canvas>
-            </div>
-            
-            <p class="text-[11px] text-slate-500 mt-2 text-center">💡 2 phút học = 1 Mochi. Dừng đủ 3 lần Pikachu sẽ ghé thăm lấy trộm bánh ngẫu nhiên!</p>
-          </div>
-
-          <div class="lg:col-span-4 bg-slate-50 p-4 pixel-box flex flex-col justify-between space-y-3">
-            <div class="text-center bg-slate-900 text-emerald-400 p-3 pixel-box">
-              <div id="modeDisplay" class="text-xs text-slate-400 uppercase tracking-widest mb-1 pixel-font">Chế độ: Tập trung</div>
-              <div id="timerDisplay" class="text-5xl font-bold tracking-widest pixel-font">25:00</div>
-            </div>
-
-            <div class="space-y-1 pixel-font">
-              <label class="text-xs font-bold text-slate-600 uppercase">Chọn nhanh:</label>
-              <div class="grid grid-cols-4 gap-1.5">
-                <button onclick="setTimePreset(15)" class="bg-white hover:bg-emerald-100 py-1.5 text-center text-base font-bold pixel-btn">15p</button>
-                <button onclick="setTimePreset(25)" class="bg-emerald-100 hover:bg-emerald-200 py-1.5 text-center text-base font-bold pixel-btn border-emerald-500">25p</button>
-                <button onclick="setTimePreset(45)" class="bg-white hover:bg-emerald-100 py-1.5 text-center text-base font-bold pixel-btn">45p</button>
-                <button onclick="setTimePreset(60)" class="bg-white hover:bg-emerald-100 py-1.5 text-center text-base font-bold pixel-btn">60p</button>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2 pixel-font text-xs">
-              <label class="font-bold text-slate-600 uppercase">Tự chỉnh:</label>
-              <input type="number" id="customMinutesInput" value="25" min="1" max="120" class="w-16 p-1 text-center border-2 border-slate-800 text-base font-bold">
-              <span class="font-bold">phút</span>
-              <button onclick="applyCustomTime()" class="bg-amber-200 hover:bg-amber-300 px-3 py-1 font-bold pixel-btn ml-auto">Áp dụng</button>
-            </div>
-
-            <div class="flex gap-2 pt-1 pixel-font">
-              <button onclick="startTimer()" class="flex-1 bg-emerald-400 hover:bg-emerald-500 text-slate-900 font-bold py-2 text-lg pixel-btn">BẮT ĐẦU</button>
-              <button onclick="pauseTimer()" class="flex-1 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-2 text-lg pixel-btn">TẠM DỪNG</button>
-              <button onclick="resetTimer()" class="bg-rose-400 hover:bg-rose-500 text-slate-900 font-bold px-3 py-2 text-lg pixel-btn">ĐẶT LẠI</button>
-            </div>
-          </div>
-
-          <div class="lg:col-span-3 bg-amber-100/60 p-4 pixel-box flex flex-col justify-between">
-            <div>
-              <h4 class="text-xl font-bold text-slate-900 border-b-2 border-slate-800 pb-2 mb-3 pixel-font flex justify-between">
-                <span>🏆 BXH MOCHI</span>
-                <span class="text-xs text-slate-500">Realtime</span>
-              </h4>
-              <ul id="leaderboardList" class="space-y-2 text-sm pixel-font">
-                <li class="p-2 text-center text-slate-400 italic">Đang tải...</li>
-              </ul>
-            </div>
-            <p class="text-[10px] text-slate-500 text-center italic mt-2">Đăng nhập Google ở góc trang để lưu Mochi lên BXH!</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TRANG HỒ SƠ RIÊNG CỦA THÀNH VIÊN -->
-    <section id="tab-member-profile" class="tab-content space-y-6">
-      <div class="flex items-center justify-between gap-3">
-        <button onclick="closeMemberProfile()" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại Thành Viên
-        </button>
-        <button id="memberProfileEditBtn" onclick="editCurrentMemberProfile()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium items-center gap-2">
-          <i data-lucide="edit-3" class="w-4 h-4"></i> Chỉnh sửa hồ sơ
-        </button>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="h-32 sm:h-44 bg-gradient-to-r from-emerald-600 to-teal-700"></div>
-        <div class="px-6 pb-8">
-          <div class="-mt-14 sm:-mt-16 mb-5">
-            <img id="memberProfileAvatar" src="" alt="Ảnh đại diện thành viên" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border-4 border-white shadow-md bg-white">
-          </div>
-          <div class="space-y-3">
-            <div>
-              <h2 id="memberProfileName" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tên thành viên</h2>
-              <span id="memberProfileRole" class="inline-block mt-2 bg-emerald-50 text-emerald-700 text-sm px-3 py-1 rounded-full font-medium border border-emerald-200"></span>
-            </div>
-            <div class="border-t border-slate-100 pt-5">
-              <h3 class="text-sm font-bold uppercase tracking-wide text-slate-400 mb-2">Giới thiệu</h3>
-              <p id="memberProfileBio" class="text-slate-700 leading-7 whitespace-pre-wrap">Chưa có mô tả.</p>
-            </div>
-            <p id="memberProfilePermissionNote" class="text-xs text-slate-400 pt-2"></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: BÀI TẬP -->
-    <section id="tab-assignments" class="tab-content space-y-6">
-      <div id="assignmentListView" class="space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div>
-            <h2 class="text-2xl font-bold text-slate-900">Danh Sách Bài Tập</h2>
-            <p class="text-slate-500 text-sm">Bấm vào ô để xem phần Luyện tập & Vận dụng</p>
-          </div>
-          <button onclick="addNewAssignment()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4"></i> Thêm Bài Tập Mới
-          </button>
-        </div>
-
-        <div id="assignmentsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
-      </div>
-
-      <div id="assignmentDetailView" class="hidden space-y-6">
-        <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <button onclick="closeAssignmentDetail()" class="text-slate-600 hover:text-emerald-600 font-medium text-sm flex items-center gap-2 transition">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại danh sách
-          </button>
-          <button onclick="saveCurrentAssignmentDetail()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow-sm transition">
-            <i data-lucide="save" class="w-4 h-4"></i> Lưu & Đồng Bộ Cho Cả Nhóm
-          </button>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-          <div class="border-b border-slate-100 pb-4">
-            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Tên Bài Tập</label>
-            <input type="text" id="detailTitleInput" class="w-full text-2xl font-bold text-slate-900 border-none focus:outline-none focus:ring-2 focus:ring-emerald-500/20 rounded-lg p-1 bg-slate-50">
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-emerald-50/50 border border-emerald-100 p-5 rounded-xl space-y-3">
-              <div class="flex items-center gap-2 text-emerald-800 font-bold text-lg border-b border-emerald-200/60 pb-2">
-                <i data-lucide="pen-tool" class="w-5 h-5 text-emerald-600"></i> Phần 1: Luyện Tập
-              </div>
-              <p class="text-xs text-slate-500">Nội dung câu hỏi, bài tập tự luyện...</p>
-              <textarea id="detailPracticeInput" rows="10" placeholder="Nhập nội dung Luyện tập..." class="w-full p-3 text-sm bg-white border border-emerald-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
-            </div>
-
-            <div class="bg-blue-50/50 border border-blue-100 p-5 rounded-xl space-y-3">
-              <div class="flex items-center gap-2 text-blue-800 font-bold text-lg border-b border-blue-200/60 pb-2">
-                <i data-lucide="rocket" class="w-5 h-5 text-blue-600"></i> Phần 2: Vận Dụng
-              </div>
-              <p class="text-xs text-slate-500">Bài tập nâng cao, liên hệ thực tế...</p>
-              <textarea id="detailApplicationInput" rows="10" placeholder="Nhập nội dung Vận dụng..." class="w-full p-3 text-sm bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"></textarea>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: BÀI THUYẾT TRÌNH -->
-    <section id="tab-presentations" class="tab-content space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div>
-          <h2 class="text-2xl font-bold text-slate-900">Bài Thuyết Trình</h2>
-          <p class="text-slate-500 text-sm">Danh sách Slide, Video và Tài liệu thuyết trình</p>
-        </div>
-        <button onclick="addNewPresentation()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow-sm transition">
-          <i data-lucide="plus" class="w-4 h-4"></i> Thêm Bài Thuyết Trình
-        </button>
-      </div>
-
-      <div id="presentationsList" class="space-y-4"></div>
-    </section>
-
-    <!-- TAB 4: CÀI ĐẶT NHÓM -->
-    <section id="tab-settings" class="tab-content space-y-6 max-w-3xl mx-auto">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-        <h2 class="text-xl font-bold text-slate-900 border-b pb-3 flex items-center gap-2">
-          <i data-lucide="sliders" class="w-5 h-5 text-emerald-600"></i> Cài Đặt Thông Tin Nhóm & Logo
-        </h2>
-
-        <form onsubmit="saveSettings(event)" class="space-y-4">
-          <div class="space-y-2">
-            <label class="block text-sm font-medium text-slate-700">Logo Nhóm / Biểu Tượng</label>
-            <div class="flex items-center gap-4">
-              <div id="settingsLogoPreview" class="w-16 h-16 rounded-xl overflow-hidden bg-emerald-500 text-white flex items-center justify-center font-bold text-2xl border">
-                N
-              </div>
-              <div class="space-y-1">
-                <input type="file" id="logoFileInput" accept="image/*" class="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
-                <p class="text-xs text-slate-400">Chọn ảnh vuông từ máy tính</p>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Tên Nhóm</label>
-            <input type="text" id="settingGroupName" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Slogan</label>
-            <input type="text" id="settingSlogan" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Môn học</label>
-            <input type="text" id="settingTopic" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Mô Tả Giới Thiệu Nhóm</label>
-            <textarea id="settingDescription" rows="4" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
-          </div>
-
-          <div class="pt-2 flex justify-end">
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-6 py-2.5 rounded-lg text-sm flex items-center gap-2 shadow-md transition">
-              <i data-lucide="check" class="w-4 h-4"></i> Lưu Cài Đặt (Đồng bộ nhóm)
-            </button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- MODAL: Chỉnh sửa Thành viên -->
-  <div id="memberModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-        <i data-lucide="user-cog" class="w-5 h-5 text-emerald-600"></i> Chỉnh Sửa Thành Viên
-      </h3>
-      
-      <form onsubmit="saveMember(event)" class="space-y-3">
-        <input type="hidden" id="memberIndex">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Ảnh Đại Diện (Avatar)</label>
-          <div class="flex items-center gap-3">
-            <img id="memberAvatarPreview" class="w-12 h-12 rounded-full object-cover border border-slate-200">
-            <input type="file" id="memberAvatarInput" accept="image/*" class="text-xs text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-emerald-50 file:text-emerald-700">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Họ & Tên</label>
-          <input type="text" id="memberNameInput" required class="w-full p-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Chức Vụ / Vị Trí</label>
-          <input type="text" id="memberRoleInput" required class="w-full p-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Mô Tả / Profile</label>
-          <textarea id="memberBioInput" rows="3" class="w-full p-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeMemberModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Hủy</button>
-          <button type="submit" class="px-4 py-2 text-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium">Lưu Thay Đổi</button>
-        </div>
-      </form>
+ <!-- POMODORO -->
+ <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+  <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-100 pb-3">
+   <h3 class="text-xl font-bold text-rose-700 pixel-font tracking-wide flex items-center gap-2">🐇 MUỐN ĂN THÌ PHẢI CÓ LÀM</h3>
+   <div class="flex items-center gap-2 bg-amber-100 px-4 py-1.5 pixel-box text-xl font-bold text-amber-900 pixel-font"><span>🍡 Kho Mochi cá nhân:</span><span id="totalMochiDisplay">0</span></div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+   <div class="lg:col-span-5 bg-pink-50/80 p-4 pixel-box flex flex-col justify-between relative">
+    <div class="flex justify-between text-xs mb-2 font-bold pixel-font"><span id="statusText" class="text-pink-700">Thỏ đang cuộn tròn ngủ... 💤</span><span class="text-rose-600">Lần dừng: <strong id="pauseCountDisplay">0</strong>/3</span></div>
+    <div class="bg-amber-50 w-full h-52 pixel-box flex items-center justify-center relative overflow-hidden"><canvas id="mochiCanvas" width="320" height="150" class="w-full h-full"></canvas></div>
+    <p class="text-[11px] text-slate-500 mt-2 text-center">💡 2 phút học = 1 Mochi. Dừng đủ 3 lần Pikachu sẽ ghé thăm lấy trộm bánh ngẫu nhiên!</p>
+   </div>
+   <div class="lg:col-span-4 bg-slate-50 p-4 pixel-box flex flex-col justify-between space-y-3">
+    <div class="text-center bg-slate-900 text-emerald-400 p-3 pixel-box"><div id="modeDisplay" class="text-xs text-slate-400 uppercase tracking-widest mb-1 pixel-font">Chế độ: Tập trung</div><div id="timerDisplay" class="text-5xl font-bold tracking-widest pixel-font">25:00</div></div>
+    <div class="space-y-1 pixel-font"><label class="text-xs font-bold text-slate-600 uppercase">Chọn nhanh:</label><div class="grid grid-cols-4 gap-1.5">
+     <button onclick="setTimePreset(15)" class="bg-white hover:bg-emerald-100 py-1.5 text-center text-base font-bold pixel-btn">15p</button>
+     <button onclick="setTimePreset(25)" class="bg-emerald-100 hover:bg-emerald-200 py-1.5 text-center text-base font-bold pixel-btn border-emerald-500">25p</button>
+     <button onclick="setTimePreset(45)" class="bg-white hover:bg-emerald-100 py-1.5 text-center text-base font-bold pixel-btn">45p</button>
+     <button onclick="setTimePreset(60)" class="bg-white hover:bg-emerald-100 py-1.5 text-center text-base font-bold pixel-btn">60p</button>
+    </div></div>
+    <div class="flex items-center gap-2 pixel-font text-xs"><label class="font-bold text-slate-600 uppercase">Tự chỉnh:</label><input type="number" id="customMinutesInput" value="25" min="1" max="120" class="w-16 p-1 text-center border-2 border-slate-800 text-base font-bold"><span class="font-bold">phút</span><button onclick="applyCustomTime()" class="bg-amber-200 hover:bg-amber-300 px-3 py-1 font-bold pixel-btn ml-auto">Áp dụng</button></div>
+    <div class="flex gap-2 pt-1 pixel-font">
+     <button onclick="startTimer()" class="flex-1 bg-emerald-400 hover:bg-emerald-500 text-slate-900 font-bold py-2 text-lg pixel-btn">BẮT ĐẦU</button>
+     <button onclick="pauseTimer()" class="flex-1 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-2 text-lg pixel-btn">TẠM DỪNG</button>
+     <button onclick="resetTimer()" class="bg-rose-400 hover:bg-rose-500 text-slate-900 font-bold px-3 py-2 text-lg pixel-btn">ĐẶT LẠI</button>
     </div>
+   </div>
+   <div class="lg:col-span-3 bg-amber-100/60 p-4 pixel-box flex flex-col justify-between">
+    <div><h4 class="text-xl font-bold text-slate-900 border-b-2 border-slate-800 pb-2 mb-3 pixel-font flex justify-between"><span>🏆 BXH MOCHI</span><span class="text-xs text-slate-500">Realtime</span></h4><ul id="leaderboardList" class="space-y-2 text-sm pixel-font"><li class="p-2 text-center text-slate-400 italic">Đang tải...</li></ul></div>
+    <p class="text-[10px] text-slate-500 text-center italic mt-2">Đăng nhập Google ở góc trang để lưu Mochi lên BXH!</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- HỒ SƠ THÀNH VIÊN + GÓC RIÊNG V3 -->
+<section id="tab-member-profile" class="tab-content space-y-6">
+ <div class="flex items-center justify-between gap-3">
+  <button onclick="closeMemberProfile()" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition"><i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại Thành Viên</button>
+  <button id="memberProfileEditBtn" onclick="editCurrentMemberProfile()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium items-center gap-2"><i data-lucide="edit-3" class="w-4 h-4"></i> Chỉnh sửa hồ sơ</button>
+ </div>
+
+ <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="h-32 sm:h-44 bg-gradient-to-r from-emerald-600 to-teal-700"></div>
+  <div class="px-6 pb-8">
+   <div class="-mt-14 sm:-mt-16 mb-5"><img id="memberProfileAvatar" src="" alt="Ảnh đại diện thành viên" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border-4 border-white shadow-md bg-white"></div>
+   <div class="space-y-3">
+    <div><h2 id="memberProfileName" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tên thành viên</h2><span id="memberProfileRole" class="inline-block mt-2 bg-emerald-50 text-emerald-700 text-sm px-3 py-1 rounded-full font-medium border border-emerald-200"></span></div>
+    <div class="border-t border-slate-100 pt-5"><h3 class="text-sm font-bold uppercase tracking-wide text-slate-400 mb-2">Giới thiệu</h3><p id="memberProfileBio" class="text-slate-700 leading-7 whitespace-pre-wrap">Chưa có mô tả.</p></div>
+    <p id="memberProfilePermissionNote" class="text-xs text-slate-400 pt-2"></p>
+   </div>
+  </div>
+ </div>
+
+ <!-- GÓC RIÊNG V3 CHỈ HIỆN TRONG HỒ SƠ TỪNG THÀNH VIÊN -->
+ <div id="memberCorner" class="corner-root">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+   <div><h2 class="text-xl font-extrabold text-slate-800">🌱 Góc riêng của <span id="cornerOwnerName">thành viên</span></h2><p class="text-xs text-slate-500 mt-1">Personal Pixel Space · Không gian cá nhân</p></div>
+   <button class="c-btn primary" onclick="cornerEditOpen()">✎ Tùy chỉnh góc riêng</button>
   </div>
 
-  <!-- FOOTER -->
-  <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1">
-      <p>© <span id="footerYear"></span> - NHÓM MỘT ĐỘT PHÁ TRI THỨC</p>
+  <section class="c-profile">
+   <div class="c-cover" id="cornerCover"></div>
+   <div class="c-identity">
+    <img class="c-avatar" id="cornerAvatar" alt="Ảnh đại diện góc riêng" src="https://api.dicebear.com/9.x/adventurer/svg?seed=Mochi">
+    <div class="c-name" id="cornerNickname">Mochi.exe</div>
+    <div class="c-role" id="cornerRole">góc nhỏ của mình</div>
+    <div class="c-quote" id="cornerQuote">“Mỗi ngày một chút, rồi sẽ thành điều lớn lao.”</div>
+    <div class="c-chips"><span class="c-chip" id="cornerMood">☁️ đang chill</span><span class="c-chip">🌱 góc nhỏ trên internet</span></div>
+   </div>
+  </section>
+
+  <div class="c-grid">
+   <section class="c-card"><h4>✎ Một chút về mình</h4><div class="c-description" id="cornerDescription">Đây là góc nhỏ để mình giới thiệu về bản thân, ghi lại những điều mình thích và bất cứ điều gì mình muốn chia sẻ.</div></section>
+   <section class="c-card"><h4>🏆 Thành tích</h4><div class="c-list" id="cornerAchievementList"><div class="c-empty">Chưa có thành tích nào.</div></div></section>
+   <section class="c-card"><h4>☑️ To-do list</h4><div id="cornerTodoList"><div class="c-empty">Chưa có việc cần làm.</div></div></section>
+   <section class="c-card"><h4>🎧 Góc âm nhạc</h4><div id="cornerSpotifyArea" class="c-music-empty">Chưa thêm playlist Spotify.</div></section>
+   <section class="c-card" style="grid-column:1/-1"><h4>💗 Nhân vật yêu thích</h4><div class="c-favorite-gallery" id="cornerFavoriteGallery"><div class="c-empty">Chưa thêm nhân vật yêu thích.</div></div></section>
+   <section class="c-card" style="grid-column:1/-1"><h4>🐾 Bạn đồng hành</h4><div class="c-pet-stage" id="cornerPetStage"><div class="c-pet-sprite" id="cornerPetSprite"></div><div class="c-pet-label" id="cornerPetLabel">Bạn nhỏ đang khám phá góc riêng…</div></div></section>
+  </div>
+
+  <!-- MODAL CHỈNH SỬA GÓC RIÊNG -->
+  <div class="c-modal" id="cornerModal" onclick="if(event.target===this)cornerEditClose()">
+   <div class="c-dialog">
+    <h3>✦ Tùy chỉnh góc riêng</h3><p class="c-sub">Chỉnh sửa nội dung hiển thị trên trang cá nhân của bạn.</p>
+    <div class="c-two">
+     <div class="c-field"><label>Ảnh bìa</label><input type="file" accept="image/*" onchange="cornerUpload(event,'cover')"></div>
+     <div class="c-field"><label>Ảnh đại diện</label><input type="file" accept="image/*" onchange="cornerUpload(event,'avatar')"></div>
     </div>
-  </footer>
-
-  <!-- SCRIPT KẾT NỐI & VẬN HÀNH -->
-  <script>
-    // -------------------------------------------------------------
-    // DANH SÁCH EMAIL ADMIN ĐƯỢC PHÉP CHỈNH SỬA WEBSITE
-    // -------------------------------------------------------------
-    const ADMIN_EMAILS = [
-      "duongtranbichngan@gmail.com",
-      "baohan030409@gmail.com",
-      "nguyenthanhdat2112009@gmail.com",
-      "phucan665@gmail.com",
-      "concabietdi12345@gmail.com"
-    ];
-
-    // Hàm kiểm tra quyền Admin
-    function checkAdminPermission() {
-      if (!currentUser) {
-        alert("⛔ Bạn cần bấm 'Đăng nhập Google' ở góc trên trang web để thực hiện thao tác này!");
-        return false;
-      }
-      if (!ADMIN_EMAILS.includes(currentUser.email)) {
-        alert(`⛔ Email '${currentUser.email}' không nằm trong danh sách Admin được phép chỉnh sửa!`);
-        return false;
-      }
-      return true;
-    }
-
-    // CẤU HÌNH FIREBASE DỰ ÁN NHÓM
-    const firebaseConfig = {
-      apiKey: "AIzaSyApv1jF0H31be-bR22pjf9W5YPj08eaWMk",
-      authDomain: "nhommotpha.firebaseapp.com",
-      databaseURL: "https://nhommotpha-default-rtdb.firebaseio.com",
-      projectId: "nhommotpha",
-      storageBucket: "nhommotpha.firebasestorage.app",
-      messagingSenderId: "857916353447",
-      appId: "1:857916353447:web:7ee13efdd1e5ceedb76482",
-      measurementId: "G-HKQYY82WCN"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-    const auth = firebase.auth();
-
-    let currentUser = null;
-
-    function loginWithGoogle() {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      auth.signInWithPopup(provider).catch(err => alert("Lỗi đăng nhập: " + err.message));
-    }
-
-    function logoutGoogle() {
-      auth.signOut().then(() => alert("Đã đăng xuất!"));
-    }
-
-    auth.onAuthStateChanged(user => {
-      currentUser = user;
-      const authContainer = document.getElementById('globalAuthContainer');
-      if (user) {
-        authContainer.innerHTML = `
-          <div class="flex items-center gap-2 bg-slate-100 p-1 pl-2 pr-3 rounded-xl border border-slate-200">
-            <img src="${user.photoURL}" class="w-7 h-7 rounded-full object-cover border border-emerald-500">
-            <span class="font-bold text-xs text-slate-800 max-w-[100px] sm:max-w-[120px] truncate">${user.displayName}</span>
-            <button onclick="logoutGoogle()" title="Đăng xuất" class="text-slate-400 hover:text-red-500 text-xs font-semibold ml-1">
-              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        `;
-        lucide.createIcons();
-
-        db.ref(`leaderboard/${user.uid}`).once('value', snap => {
-          if (snap.exists()) {
-            totalMochi = snap.val().mochi || 0;
-            updateDisplay();
-          }
-        });
-      } else {
-        authContainer.innerHTML = `
-          <button onclick="loginWithGoogle()" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
-            <img src="https://www.google.com/favicon.ico" class="w-4 h-4">
-            <span>Đăng nhập Google</span>
-          </button>
-        `;
-      }
-    });
-
-    db.ref('leaderboard').on('value', snap => {
-      const data = snap.val() || {};
-      const listEl = document.getElementById('leaderboardList');
-      const sorted = Object.values(data).sort((a,b) => b.mochi - a.mochi).slice(0, 5);
-
-      if (sorted.length === 0) {
-        listEl.innerHTML = `<li class="p-2 text-center text-slate-400 italic">Chưa có dữ liệu</li>`;
-        return;
-      }
-
-      listEl.innerHTML = sorted.map((item, index) => {
-        const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index+1}.`;
-        return `
-          <li class="flex justify-between items-center bg-white p-2 pixel-box">
-            <div class="flex items-center gap-1.5 truncate max-w-[120px]">
-              <span class="font-bold">${medal}</span>
-              <span class="font-bold truncate">${item.name}</span>
-            </div>
-            <span class="font-bold text-emerald-600">${item.mochi} 🍡</span>
-          </li>
-        `;
-      }).join('');
-    });
-
-    function saveMochiToFirebase() {
-      if (currentUser) {
-        db.ref(`leaderboard/${currentUser.uid}`).set({
-          name: currentUser.displayName,
-          avatar: currentUser.photoURL,
-          mochi: totalMochi
-        });
-      }
-    }
-
-    const DEFAULT_DATA = {
-      group: {
-        name: "Nhóm Một Phá",
-        slogan: "Cùng nhau chinh phục tri thức!",
-        topic: "Khoa học & Học tập",
-        description: "Trang web lưu trữ bài tập, nội dung ôn luyện và tài liệu chung của nhóm.",
-        logo: ""
-      },
-      members: [
-        { name: "Thành Viên 1", role: "Trưởng Nhóm", bio: "Phụ trách tổng quan công việc.", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" },
-        { name: "Thành Viên 2", role: "Thư Ký", bio: "Ghi chép và tổng hợp bài tập.", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" },
-        { name: "Thành Viên 3", role: "Thuyết Trình Viên", bio: "Đại diện nhóm trình bày đề tài.", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150" },
-        { name: "Thành Viên 4", role: "Nội Dung", bio: "Chuẩn bị phần luyện tập & vận dụng.", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150" },
-        { name: "Thành Viên 5", role: "Kỹ Thuật", bio: "Quản lý slide và tài liệu.", avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150" }
-      ],
-      assignments: Array.from({ length: 28 }, (_, i) => ({
-        id: i + 1,
-        title: `Bài ${i + 1}`,
-        practice: `Nội dung phần Luyện Tập cho Bài ${i + 1}.`,
-        application: `Nội dung phần Vận Dụng cho Bài ${i + 1}.`
-      })),
-      presentations: [
-        { id: 1, title: "Chủ đề 1: Tổng quan đề tài", date: "2026-10-24", link: "https://google.com", note: "Slide tuần 1" }
-      ]
-    };
-
-    let appData = DEFAULT_DATA;
-    let currentEditingAssignmentId = null;
-    let currentProfileMemberIndex = null;
-    let currentAvatarBase64 = "";
-    let currentLogoBase64 = "";
-
-    db.ref('webData').on('value', (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        appData = data;
-      } else {
-        db.ref('webData').set(DEFAULT_DATA);
-        appData = DEFAULT_DATA;
-      }
-      renderAll();
-    });
-
-    function saveDataToFirebase() {
-      db.ref('webData').set(appData);
-    }
-
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.remove('text-emerald-600', 'bg-emerald-50');
-        btn.classList.add('text-slate-600');
-      });
-
-      document.getElementById(`tab-${tabId}`).classList.add('active');
-      const activeNav = document.getElementById(`nav-${tabId}`);
-      if (activeNav) {
-        activeNav.classList.add('text-emerald-600', 'bg-emerald-50');
-        activeNav.classList.remove('text-slate-600');
-      }
-    }
-
-    function renderAll() {
-      const g = appData.group || DEFAULT_DATA.group;
-      document.getElementById('brandNameDisplay').textContent = g.name;
-      document.getElementById('brandSloganDisplay').textContent = g.slogan;
-
-      document.getElementById('homeGroupName').textContent = g.name;
-      document.getElementById('homeGroupSlogan').textContent = `"${g.slogan}"`;
-      document.getElementById('homeTopic').textContent = g.topic;
-      document.getElementById('homeDescription').textContent = g.description;
-
-      currentLogoBase64 = g.logo || "";
-      const logoContainers = [document.getElementById('brandLogoContainer'), document.getElementById('settingsLogoPreview')];
-      logoContainers.forEach(container => {
-        if (!container) return;
-        if (g.logo) {
-          container.innerHTML = `<img src="${g.logo}" class="w-full h-full object-cover rounded-xl">`;
-        } else {
-          container.innerHTML = g.name.charAt(0).toUpperCase();
-        }
-      });
-
-      document.getElementById('settingGroupName').value = g.name;
-      document.getElementById('settingSlogan').value = g.slogan;
-      document.getElementById('settingTopic').value = g.topic;
-      document.getElementById('settingDescription').value = g.description;
-      document.getElementById('footerYear').textContent = new Date().getFullYear();
-
-      renderMembers();
-      if (currentProfileMemberIndex !== null) renderMemberProfile(currentProfileMemberIndex);
-      renderAssignments();
-      renderPresentations();
-      lucide.createIcons();
-    }
-
-    function renderMembers() {
-      const grid = document.getElementById('membersGrid');
-      const members = appData.members || [];
-      grid.innerHTML = members.map((m, index) => `
-        <div role="button" tabindex="0" onclick="openMemberProfile(${index})"
-             onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault();openMemberProfile(${index});}"
-             class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col items-center text-center space-y-3 relative group hover:border-emerald-400 hover:shadow-md transition cursor-pointer">
-          <img src="${m.avatar || ''}" alt="Ảnh ${m.name || 'thành viên'}" class="w-20 h-20 rounded-full object-cover border-2 border-emerald-500/20 shadow-sm">
-          <div class="space-y-1">
-            <h4 class="font-bold text-slate-900 text-sm">${m.name || 'Chưa đặt tên'}</h4>
-            <span class="inline-block bg-emerald-50 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-medium border border-emerald-200">${m.role || 'Thành viên'}</span>
-            <p class="text-xs text-slate-500 line-clamp-2 pt-1">${m.bio || 'Chưa có mô tả.'}</p>
-          </div>
-          <span class="mt-auto text-xs text-emerald-700 font-semibold flex items-center gap-1">
-            Xem hồ sơ <i data-lucide="arrow-right" class="w-3 h-3"></i>
-          </span>
-        </div>
-      `).join('');
-      lucide.createIcons();
-    }
-
-    function openMemberProfile(index) {
-      if (!appData.members || !appData.members[index]) return;
-      currentProfileMemberIndex = index;
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-member-profile').classList.add('active');
-      renderMemberProfile(index);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderMemberProfile(index) {
-      const member = (appData.members || [])[index];
-      if (!member) {
-        closeMemberProfile();
-        return;
-      }
-      document.getElementById('memberProfileAvatar').src = member.avatar || '';
-      document.getElementById('memberProfileName').textContent = member.name || 'Chưa đặt tên';
-      document.getElementById('memberProfileRole').textContent = member.role || 'Thành viên';
-      document.getElementById('memberProfileBio').textContent = member.bio || 'Chưa có mô tả.';
-      const editBtn = document.getElementById('memberProfileEditBtn');
-      const canEdit = !!(currentUser && ADMIN_EMAILS.includes((currentUser.email || '').toLowerCase()));
-      editBtn.classList.toggle('hidden', !canEdit);
-      editBtn.classList.toggle('inline-flex', canEdit);
-      document.getElementById('memberProfilePermissionNote').textContent = canEdit
-        ? 'Bạn có quyền chỉnh sửa hồ sơ thành viên bằng email quản trị đã được thêm.'
-        : 'Chỉ các email quản trị được thêm trong danh sách ADMIN_EMAILS mới có quyền chỉnh sửa hồ sơ.';
-      lucide.createIcons();
-    }
-
-    function editCurrentMemberProfile() {
-      if (!checkAdminPermission()) return;
-      if (currentProfileMemberIndex === null) return;
-      openMemberModal(currentProfileMemberIndex);
-    }
-
-    function closeMemberProfile() {
-      currentProfileMemberIndex = null;
-      switchTab('home');
-    }
-
-    function renderAssignments() {
-      const grid = document.getElementById('assignmentsGrid');
-      const assignments = appData.assignments || [];
-      grid.innerHTML = assignments.map(a => `
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md hover:border-emerald-400 transition flex flex-col justify-between space-y-3 group">
-          <div class="flex items-start justify-between gap-2">
-            <h3 class="font-bold text-slate-800 group-hover:text-emerald-600 transition text-base">${a.title}</h3>
-            <button onclick="deleteAssignment(${a.id})" title="Xóa bài" class="text-slate-300 hover:text-red-500 p-1 rounded transition">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-          <p class="text-xs text-slate-400 line-clamp-1">Gồm phần Luyện tập & Vận dụng</p>
-          <button onclick="openAssignmentDetail(${a.id})" class="w-full bg-slate-50 group-hover:bg-emerald-600 group-hover:text-white text-slate-700 font-medium text-xs py-2 rounded-lg transition flex items-center justify-center gap-1">
-            Xem chi tiết <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-      `).join('');
-    }
-
-    function renderPresentations() {
-      const list = document.getElementById('presentationsList');
-      const presentations = appData.presentations || [];
-      if (presentations.length === 0) {
-        list.innerHTML = `<div class="p-8 text-center text-slate-400 bg-white rounded-xl border border-slate-200">Chưa có bài thuyết trình nào.</div>`;
-        return;
-      }
-      list.innerHTML = presentations.map((p, index) => `
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <h4 class="font-bold text-slate-900">${p.title}</h4>
-            <div class="flex items-center gap-3 text-xs text-slate-500">
-              <span><i data-lucide="calendar" class="w-3.5 h-3.5 inline"></i> ${p.date}</span>
-              <span>${p.note || ''}</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <a href="${p.link}" target="_blank" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 transition">
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Mở Link Slide
-            </a>
-            <button onclick="deletePresentation(${index})" class="text-slate-400 hover:text-red-500 p-1.5 rounded">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function openAssignmentDetail(id) {
-      currentEditingAssignmentId = id;
-      const item = (appData.assignments || []).find(a => a.id === id);
-      if (!item) return;
-
-      document.getElementById('detailTitleInput').value = item.title;
-      document.getElementById('detailPracticeInput').value = item.practice || "";
-      document.getElementById('detailApplicationInput').value = item.application || "";
-
-      document.getElementById('assignmentListView').classList.add('hidden');
-      document.getElementById('assignmentDetailView').classList.remove('hidden');
-    }
-
-    function closeAssignmentDetail() {
-      document.getElementById('assignmentDetailView').classList.add('hidden');
-      document.getElementById('assignmentListView').classList.remove('hidden');
-      currentEditingAssignmentId = null;
-    }
-
-    function saveCurrentAssignmentDetail() {
-      if (!checkAdminPermission()) return;
-      if (!currentEditingAssignmentId) return;
-
-      const item = (appData.assignments || []).find(a => a.id === currentEditingAssignmentId);
-      if (item) {
-        item.title = document.getElementById('detailTitleInput').value.trim() || item.title;
-        item.practice = document.getElementById('detailPracticeInput').value;
-        item.application = document.getElementById('detailApplicationInput').value;
-        saveDataToFirebase();
-        alert('Đã lưu và đồng bộ thành công cho cả nhóm!');
-        closeAssignmentDetail();
-      }
-    }
-
-    function addNewAssignment() {
-      if (!checkAdminPermission()) return;
-
-      const nextNum = (appData.assignments || []).length + 1;
-      const newTitle = prompt("Nhập tên bài tập mới:", `Bài ${nextNum}`);
-      if (newTitle) {
-        if (!appData.assignments) appData.assignments = [];
-        appData.assignments.push({
-          id: Date.now(),
-          title: newTitle,
-          practice: "",
-          application: ""
-        });
-        saveDataToFirebase();
-      }
-    }
-
-    function deleteAssignment(id) {
-      if (!checkAdminPermission()) return;
-
-      if (confirm("Bạn có chắc chắn muốn xóa bài tập này?")) {
-        appData.assignments = appData.assignments.filter(a => a.id !== id);
-        saveDataToFirebase();
-      }
-    }
-
-    function openMemberModal(index) {
-      if (!checkAdminPermission()) return;
-      const m = appData.members[index];
-      document.getElementById('memberIndex').value = index;
-      document.getElementById('memberNameInput').value = m.name;
-      document.getElementById('memberRoleInput').value = m.role;
-      document.getElementById('memberBioInput').value = m.bio || "";
-      document.getElementById('memberAvatarPreview').src = m.avatar;
-      currentAvatarBase64 = m.avatar;
-
-      document.getElementById('memberModal').classList.remove('hidden');
-    }
-
-    function closeMemberModal() {
-      document.getElementById('memberModal').classList.add('hidden');
-    }
-
-    document.getElementById('memberAvatarInput').addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          currentAvatarBase64 = evt.target.result;
-          document.getElementById('memberAvatarPreview').src = currentAvatarBase64;
-        };
-        reader.readAsDataURL(file);
-      }
-    });
-
-    function saveMember(e) {
-      e.preventDefault();
-      if (!checkAdminPermission()) return;
-
-      const idx = document.getElementById('memberIndex').value;
-      if (!appData.members) appData.members = [];
-      appData.members[idx] = {
-        name: document.getElementById('memberNameInput').value,
-        role: document.getElementById('memberRoleInput').value,
-        bio: document.getElementById('memberBioInput').value,
-        avatar: currentAvatarBase64
-      };
-      saveDataToFirebase();
-      closeMemberModal();
-      if (currentProfileMemberIndex !== null) renderMemberProfile(currentProfileMemberIndex);
-      renderMembers();
-    }
-
-    document.getElementById('logoFileInput').addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          currentLogoBase64 = evt.target.result;
-          document.getElementById('settingsLogoPreview').innerHTML = `<img src="${currentLogoBase64}" class="w-full h-full object-cover rounded-xl">`;
-        };
-        reader.readAsDataURL(file);
-      }
-    });
-
-    function saveSettings(e) {
-      e.preventDefault();
-      if (!checkAdminPermission()) return;
-
-      if (!appData.group) appData.group = {};
-      appData.group.name = document.getElementById('settingGroupName').value;
-      appData.group.slogan = document.getElementById('settingSlogan').value;
-      appData.group.topic = document.getElementById('settingTopic').value;
-      appData.group.description = document.getElementById('settingDescription').value;
-      if (currentLogoBase64) {
-        appData.group.logo = currentLogoBase64;
-      }
-      saveDataToFirebase();
-      alert("Đã lưu cài đặt và đồng bộ thành công cho cả nhóm!");
-    }
-
-    function addNewPresentation() {
-      if (!checkAdminPermission()) return;
-
-      const title = prompt("Nhập tiêu đề bài thuyết trình:");
-      if (!title) return;
-      const link = prompt("Nhập đường link slide/video (Google Slides, Canva...):", "https://");
-      if (!link) return;
-
-      if (!appData.presentations) appData.presentations = [];
-      appData.presentations.push({
-        id: Date.now(),
-        title: title,
-        date: new Date().toISOString().split('T')[0],
-        link: link,
-        note: "Bài thuyết trình nhóm"
-      });
-      saveDataToFirebase();
-    }
-
-    function deletePresentation(index) {
-      if (!checkAdminPermission()) return;
-
-      if (confirm("Xóa bài thuyết trình này?")) {
-        appData.presentations.splice(index, 1);
-        saveDataToFirebase();
-      }
-    }
-
-    // LOGIC CÔNG CỤ POMODORO THỎ & PIKACHU MOCHI
-    const canvas = document.getElementById('mochiCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let state = 'SLEEPING'; 
-    let rabbitX = 35;
-    let frame = 0;
-    let mochiOnTable = 0;
-    let totalMochi = 0;
-    let pauseCount = 0;
-    let totalPauseTrack = 0;
-
-    let timer = null;
-    let totalSeconds = 25 * 60;
-    let currentSeconds = totalSeconds;
-    let elapsedSeconds = 0;
-
-    function render() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = "#fef3c7";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#fde68a";
-      ctx.fillRect(0, 120, canvas.width, 30);
-
-      // Ổ ngủ thỏ
-      ctx.fillStyle = "#b45309";
-      ctx.fillRect(20, 100, 45, 18);
-      ctx.fillStyle = "#fef08a";
-      ctx.fillRect(25, 96, 35, 12);
-
-      // Cối giã Mochi
-      ctx.fillStyle = "#78350f";
-      ctx.fillRect(220, 85, 45, 35);
-      ctx.fillStyle = "#451a03";
-      ctx.fillRect(225, 90, 35, 25);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(232, 87, 21, 8);
-
-      // Đĩa bánh
-      ctx.fillStyle = "#cbd5e1";
-      ctx.fillRect(275, 105, 35, 6);
-      if (mochiOnTable > 0) {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(282, 95, 20, 12);
-        ctx.fillStyle = "#047857";
-        ctx.font = "16px VT323";
-        ctx.fillText(`x${mochiOnTable}`, 275, 90);
-      }
-
-      if (state === 'SLEEPING') {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(28, 92, 28, 16);
-        ctx.fillStyle = "#4f46e5";
-        ctx.font = "16px VT323";
-        let zOff = (frame % 40) / 4;
-        ctx.fillText("Z", 40 + zOff, 82 - zOff);
-        ctx.fillText("z", 50 + zOff, 72 - zOff);
-      } 
-      else if (state === 'WALKING_OUT') {
-        if (rabbitX < 180) rabbitX += 1;
-        drawRabbitPixel(rabbitX, 85);
-        if (rabbitX >= 180) state = 'WORKING';
-      }
-      else if (state === 'WORKING') {
-        rabbitX = 180;
-        drawRabbitPixel(rabbitX, 85);
-        ctx.fillStyle = "#92400e";
-        if (Math.floor(frame / 20) % 2 === 0) {
-          ctx.fillRect(205, 82, 22, 7);
-          ctx.fillRect(220, 70, 7, 22);
-        } else {
-          ctx.fillRect(195, 55, 7, 25);
-          ctx.fillRect(190, 50, 22, 7);
-        }
-      } 
-      else if (state === 'WALKING_BACK') {
-        if (rabbitX > 35) rabbitX -= 1;
-        drawRabbitPixel(rabbitX, 85);
-        if (rabbitX <= 35) {
-          state = 'SLEEPING';
-          document.getElementById('statusText').textContent = 'Thỏ đang cuộn tròn ngủ... 💤';
-        }
-      }
-      else if (state === 'PIKACHU_STEALING') {
-        drawPikachuPixel(180, 80);
-        ctx.fillStyle = "#b91c1c";
-        ctx.font = "16px VT323";
-        ctx.fillText("⚡ Pikachu lấy trộm bánh!", 110, 65);
-      }
-
-      frame++;
-      requestAnimationFrame(render);
-    }
-
-    function drawRabbitPixel(x, y) {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(x, y + 10, 24, 18);
-      ctx.fillRect(x + 4, y, 16, 14);
-      ctx.fillRect(x + 6, y - 10, 4, 12);
-      ctx.fillRect(x + 14, y - 10, 4, 12);
-      ctx.fillStyle = "#f43f5e";
-      ctx.fillRect(x + 7, y - 7, 2, 8);
-      ctx.fillRect(x + 15, y - 7, 2, 8);
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(x + 12, y + 4, 2, 3);
-    }
-
-    function drawPikachuPixel(x, y) {
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(x, y + 5, 28, 22);
-      ctx.fillRect(x + 4, y - 8, 20, 15);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(x + 2, y + 2, 4, 4);
-      ctx.fillRect(x + 20, y + 2, 4, 4);
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(x + 2, y - 18, 4, 12);
-      ctx.fillRect(x + 18, y - 18, 4, 12);
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(x + 2, y - 18, 4, 4);
-      ctx.fillRect(x + 18, y - 18, 4, 4);
-      ctx.fillRect(x + 8, y - 3, 3, 3);
-      ctx.fillRect(x + 15, y - 3, 3, 3);
-    }
-
-    function updateDisplay() {
-      const m = Math.floor(currentSeconds / 60).toString().padStart(2, '0');
-      const s = (currentSeconds % 60).toString().padStart(2, '0');
-      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
-      document.getElementById('pauseCountDisplay').textContent = pauseCount;
-      document.getElementById('totalMochiDisplay').textContent = totalMochi;
-    }
-
-    function startTimer() {
-      if (timer) return;
-      state = 'WALKING_OUT';
-      document.getElementById('statusText').textContent = 'Thỏ đang đi ra cối giã... 🔨';
-
-      timer = setInterval(() => {
-        if (currentSeconds > 0) {
-          currentSeconds--;
-          elapsedSeconds++;
-          if (elapsedSeconds % 120 === 0) {
-            mochiOnTable++;
-            totalMochi++;
-            saveMochiToFirebase();
-          }
-          updateDisplay();
-        } else {
-          clearInterval(timer);
-          timer = null;
-          alert(`🎉 Xuất sắc! Bạn hoàn thành phiên học và giữ được ${mochiOnTable} bánh Mochi!`);
-          state = 'WALKING_BACK';
-          elapsedSeconds = 0;
-          mochiOnTable = 0;
-          saveMochiToFirebase();
-          updateDisplay();
-        }
-      }, 1000);
-    }
-
-    function pauseTimer() {
-      if (!timer) return;
-      clearInterval(timer);
-      timer = null;
-      pauseCount++;
-      totalPauseTrack++;
-
-      if (totalPauseTrack >= 3) {
-        totalPauseTrack = 0;
-        state = 'PIKACHU_STEALING';
-        let stolenCount = Math.floor(Math.random() * Math.max(1, mochiOnTable + 2)) + 1;
-        stolenCount = Math.min(stolenCount, mochiOnTable);
-
-        setTimeout(() => {
-          totalMochi = Math.max(0, totalMochi - stolenCount);
-          mochiOnTable = Math.max(0, mochiOnTable - stolenCount);
-          saveMochiToFirebase();
-          alert(`⚡ Ôi không! Pikachu xuất hiện và lấy trộm mất ${stolenCount} bánh Mochi!`);
-          state = 'WALKING_BACK';
-          updateDisplay();
-        }, 1800);
-      } else {
-        state = 'WALKING_BACK';
-        document.getElementById('statusText').textContent = 'Tạm dừng. Thỏ đi về ổ... 💤';
-      }
-      updateDisplay();
-    }
-
-    function resetTimer() {
-      if (timer) { clearInterval(timer); timer = null; }
-      state = 'WALKING_BACK';
-      rabbitX = 35;
-      currentSeconds = totalSeconds;
-      elapsedSeconds = 0;
-      mochiOnTable = 0;
-      pauseCount = 0;
-      totalPauseTrack = 0;
-      document.getElementById('statusText').textContent = 'Thỏ đang cuộn tròn ngủ... 💤';
-      updateDisplay();
-    }
-
-    function setTimePreset(minutes) {
-      resetTimer();
-      totalSeconds = minutes * 60;
-      currentSeconds = totalSeconds;
-      document.getElementById('customMinutesInput').value = minutes;
-      updateDisplay();
-    }
-
-    function applyCustomTime() {
-      const mins = parseInt(document.getElementById('customMinutesInput').value) || 25;
-      setTimePreset(mins);
-    }
-
-    render();
-    updateDisplay();
-  </script>
+    <div class="c-field"><label>Biệt danh</label><input id="cornerEditName"></div>
+    <div class="c-field"><label>Quote</label><input id="cornerEditQuote"></div>
+    <div class="c-field"><label>Trạng thái</label><input id="cornerEditMood"></div>
+    <div class="c-field"><label>Màu cá nhân</label><div class="c-swatches" id="cornerSwatches"></div></div>
+    <div class="c-field"><label>Icon rơi khi mở trang cá nhân</label><div class="c-icons" id="cornerIcons"></div></div>
+    <div class="c-field"><label>Phần mô tả của bạn</label><textarea id="cornerEditDescription" placeholder="Bạn muốn giới thiệu gì về mình? Sở thích, tính cách, câu chuyện..."></textarea></div>
+
+    <div class="c-field">
+     <label>Thành tích</label>
+     <div class="c-mini-add"><input id="cornerNewAchievement" placeholder="Nhập một thành tích..."><button class="c-btn" type="button" onclick="cornerAddAchievement()">＋ Thêm</button></div>
+     <div id="cornerEditAchievementList" class="c-list" style="margin-top:8px"></div>
+    </div>
+
+    <div class="c-field">
+     <label>To-do list</label>
+     <div class="c-mini-add"><input id="cornerNewTodo" placeholder="Nhập việc cần làm..."><button class="c-btn" type="button" onclick="cornerAddTodo()">＋ Thêm</button></div>
+     <div id="cornerEditTodoList" class="c-list" style="margin-top:8px"></div>
+    </div>
+
+    <div class="c-field">
+     <label>Nhân vật yêu thích</label>
+     <div class="c-two"><input type="file" id="cornerFavoriteFile" accept="image/*"><input id="cornerFavoriteCaption" placeholder="Tên nhân vật / ghi chú"></div>
+     <div class="c-mini-add"><button class="c-btn" type="button" onclick="cornerAddFavorite()">＋ Thêm nhân vật</button></div>
+     <div id="cornerEditFavoriteList" class="c-favorite-edit"></div>
+     <p class="c-sub" style="margin-top:7px">Có thể thêm nhiều ảnh; mỗi nhân vật sẽ hiện thành một thẻ lớn ở trang cá nhân.</p>
+    </div>
+
+    <div class="c-field"><label>Chọn thú cưng pixel</label><div class="c-pet-options" id="cornerPetOptions"></div></div>
+    <div class="c-field"><label>Link Spotify (playlist / album / bài hát)</label><input id="cornerEditSpotify" placeholder="https://open.spotify.com/..."></div>
+    <div class="c-actions"><button class="c-btn" onclick="cornerEditClose()">Hủy</button><button class="c-btn primary" onclick="cornerApplyEdit()">Lưu thay đổi</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- BÀI TẬP -->
+<section id="tab-assignments" class="tab-content space-y-6">
+ <div id="assignmentListView" class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+   <div><h2 class="text-2xl font-bold text-slate-900">Danh Sách Bài Tập</h2><p class="text-slate-500 text-sm">Có thể kéo thả các bài để sắp xếp thứ tự. Thứ tự được đồng bộ cho cả nhóm.</p></div>
+   <button onclick="addNewAssignment()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow-sm transition"><i data-lucide="plus" class="w-4 h-4"></i> Thêm Bài Tập Mới</button>
+  </div>
+  <div id="assignmentsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+ </div>
+
+ <div id="assignmentDetailView" class="hidden space-y-6">
+  <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200 shadow-sm gap-2">
+   <button onclick="closeAssignmentDetail()" class="text-slate-600 hover:text-emerald-600 font-medium text-sm flex items-center gap-2 transition"><i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại danh sách</button>
+   <button onclick="saveCurrentAssignmentDetail()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow-sm transition"><i data-lucide="save" class="w-4 h-4"></i> Lưu & Đồng Bộ Cho Cả Nhóm</button>
+  </div>
+
+  <div class="assignment-paper bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-7">
+   <div class="border-b border-slate-100 pb-5">
+    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Tên Bài Tập</label>
+    <input type="text" id="detailTitleInput" class="w-full text-2xl sm:text-3xl font-bold text-slate-900 border-none focus:outline-none focus:ring-2 focus:ring-emerald-500/20 rounded-lg p-2 bg-slate-50">
+   </div>
+
+   <div class="assignment-section bg-emerald-50/50 border border-emerald-100 space-y-4">
+    <div class="flex items-center gap-2 text-emerald-800 font-bold text-xl border-b border-emerald-200/60 pb-3"><i data-lucide="pen-tool" class="w-5 h-5 text-emerald-600"></i> Phần 1: Luyện Tập</div>
+    <p class="text-sm text-slate-500">Nội dung câu hỏi, bài tập tự luyện...</p>
+    <textarea id="detailPracticeInput" rows="14" placeholder="Nhập nội dung Luyện tập..." class="assignment-editor w-full p-4 bg-white border border-emerald-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+   </div>
+
+   <div class="assignment-section bg-blue-50/50 border border-blue-100 space-y-4">
+    <div class="flex items-center gap-2 text-blue-800 font-bold text-xl border-b border-blue-200/60 pb-3"><i data-lucide="rocket" class="w-5 h-5 text-blue-600"></i> Phần 2: Vận Dụng</div>
+    <p class="text-sm text-slate-500">Bài tập nâng cao, liên hệ thực tế...</p>
+    <textarea id="detailApplicationInput" rows="14" placeholder="Nhập nội dung Vận dụng..." class="assignment-editor w-full p-4 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- THUYẾT TRÌNH -->
+<section id="tab-presentations" class="tab-content space-y-6">
+ <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+  <div><h2 class="text-2xl font-bold text-slate-900">Bài Thuyết Trình</h2><p class="text-slate-500 text-sm">Danh sách Slide, Video và Tài liệu thuyết trình</p></div>
+  <button onclick="addNewPresentation()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow-sm transition"><i data-lucide="plus" class="w-4 h-4"></i> Thêm Bài Thuyết Trình</button>
+ </div>
+ <div id="presentationsList" class="space-y-4"></div>
+</section>
+
+<!-- CÀI ĐẶT -->
+<section id="tab-settings" class="tab-content space-y-6 max-w-3xl mx-auto">
+ <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+  <h2 class="text-xl font-bold text-slate-900 border-b pb-3 flex items-center gap-2"><i data-lucide="sliders" class="w-5 h-5 text-emerald-600"></i> Cài Đặt Thông Tin Nhóm & Logo</h2>
+  <form onsubmit="saveSettings(event)" class="space-y-4">
+   <div class="space-y-2"><label class="block text-sm font-medium text-slate-700">Logo Nhóm / Biểu Tượng</label><div class="flex items-center gap-4"><div id="settingsLogoPreview" class="w-16 h-16 rounded-xl overflow-hidden bg-emerald-500 text-white flex items-center justify-center font-bold text-2xl border">N</div><div class="space-y-1"><input type="file" id="logoFileInput" accept="image/*" class="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700"><p class="text-xs text-slate-400">Chọn ảnh vuông từ máy tính</p></div></div></div>
+   <div><label class="block text-sm font-medium text-slate-700 mb-1">Tên Nhóm</label><input type="text" id="settingGroupName" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg"></div>
+   <div><label class="block text-sm font-medium text-slate-700 mb-1">Slogan</label><input type="text" id="settingSlogan" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg"></div>
+   <div><label class="block text-sm font-medium text-slate-700 mb-1">Môn học</label><input type="text" id="settingTopic" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg"></div>
+   <div><label class="block text-sm font-medium text-slate-700 mb-1">Mô Tả Giới Thiệu Nhóm</label><textarea id="settingDescription" rows="4" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg"></textarea></div>
+   <div class="pt-2 flex justify-end"><button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-6 py-2.5 rounded-lg text-sm flex items-center gap-2 shadow-md transition"><i data-lucide="check" class="w-4 h-4"></i> Lưu Cài Đặt (Đồng bộ nhóm)</button></div>
+  </form>
+ </div>
+</section>
+</main>
+
+<!-- MODAL THÀNH VIÊN -->
+<div id="memberModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+ <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+  <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="user-cog" class="w-5 h-5 text-emerald-600"></i> Chỉnh Sửa Thành Viên</h3>
+  <form onsubmit="saveMember(event)" class="space-y-3">
+   <input type="hidden" id="memberIndex">
+   <div><label class="block text-xs font-semibold text-slate-600 mb-1">Ảnh Đại Diện (Avatar)</label><div class="flex items-center gap-3"><img id="memberAvatarPreview" class="w-12 h-12 rounded-full object-cover border border-slate-200"><input type="file" id="memberAvatarInput" accept="image/*" class="text-xs"></div></div>
+   <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ & Tên</label><input type="text" id="memberNameInput" required class="w-full p-2 border border-slate-300 rounded-lg text-sm"></div>
+   <div><label class="block text-xs font-semibold text-slate-600 mb-1">Chức Vụ / Vị Trí</label><input type="text" id="memberRoleInput" required class="w-full p-2 border border-slate-300 rounded-lg text-sm"></div>
+   <div><label class="block text-xs font-semibold text-slate-600 mb-1">Mô Tả / Profile</label><textarea id="memberBioInput" rows="3" class="w-full p-2 border border-slate-300 rounded-lg text-sm"></textarea></div>
+   <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeMemberModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Hủy</button><button type="submit" class="px-4 py-2 text-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium">Lưu Thay Đổi</button></div>
+  </form>
+ </div>
+</div>
+
+<footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+ <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1"><p>© <span id="footerYear"></span> - NHÓM MỘT ĐỘT PHÁ TRI THỨC</p></div>
+</footer>
+
+<script>
+/* ===================== FIREBASE & QUYỀN ADMIN ===================== */
+const ADMIN_EMAILS=[
+ "duongtranbichngan@gmail.com",
+ "baohan030409@gmail.com",
+ "nguyenthanhdat2112009@gmail.com",
+ "phucan665@gmail.com",
+ "concabietdi12345@gmail.com"
+];
+let currentUser=null;
+
+function checkAdminPermission(){
+ if(!currentUser){alert("⛔ Bạn cần đăng nhập Google để thực hiện thao tác này!");return false}
+ if(!ADMIN_EMAILS.includes((currentUser.email||"").toLowerCase())){alert("⛔ Email này không nằm trong danh sách Admin được phép chỉnh sửa!");return false}
+ return true;
+}
+
+const firebaseConfig={
+ apiKey:"AIzaSyApv1jF0H31be-bR22pjf9W5YPj08eaWMk",
+ authDomain:"nhommotpha.firebaseapp.com",
+ databaseURL:"https://nhommotpha-default-rtdb.firebaseio.com",
+ projectId:"nhommotpha",
+ storageBucket:"nhommotpha.firebasestorage.app",
+ messagingSenderId:"857916353447",
+ appId:"1:857916353447:web:7ee13efdd1e5ceedb76482",
+ measurementId:"G-HKQYY82WCN"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database(),auth=firebase.auth();
+
+function loginWithGoogle(){
+ const provider=new firebase.auth.GoogleAuthProvider();
+ auth.signInWithPopup(provider).catch(err=>alert("Lỗi đăng nhập: "+err.message));
+}
+function logoutGoogle(){auth.signOut().then(()=>alert("Đã đăng xuất!"))}
+
+auth.onAuthStateChanged(user=>{
+ currentUser=user;
+ const box=document.getElementById("globalAuthContainer");
+ if(user){
+  box.innerHTML=`<div class="flex items-center gap-2 bg-slate-100 p-1 pl-2 pr-3 rounded-xl border border-slate-200">
+   <img src="${user.photoURL||""}" class="w-7 h-7 rounded-full object-cover border border-emerald-500">
+   <span class="font-bold text-xs text-slate-800 max-w-[100px] sm:max-w-[120px] truncate">${escapeHTML(user.displayName||"Thành viên")}</span>
+   <button onclick="logoutGoogle()" title="Đăng xuất" class="text-slate-400 hover:text-red-500 text-xs font-semibold ml-1"><i data-lucide="log-out" class="w-3.5 h-3.5"></i></button>
+  </div>`;
+  lucide.createIcons();
+  db.ref(`leaderboard/${user.uid}`).once("value").then(s=>{
+   if(s.exists()){totalMochi=s.val().mochi||0;updateDisplay()}
+  });
+ }else{
+  box.innerHTML=`<button onclick="loginWithGoogle()" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm transition"><img src="https://www.google.com/favicon.ico" class="w-4 h-4"><span>Đăng nhập Google</span></button>`;
+ }
+ if(currentProfileMemberIndex!==null)renderMemberProfile(currentProfileMemberIndex);
+});
+
+db.ref("leaderboard").on("value",snap=>{
+ const data=snap.val()||{},list=document.getElementById("leaderboardList");
+ const sorted=Object.values(data).sort((a,b)=>(b.mochi||0)-(a.mochi||0)).slice(0,5);
+ if(!sorted.length){list.innerHTML='<li class="p-2 text-center text-slate-400 italic">Chưa có dữ liệu</li>';return}
+ list.innerHTML=sorted.map((item,i)=>{
+  const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":`${i+1}.`;
+  return `<li class="flex justify-between items-center bg-white p-2 pixel-box"><div class="flex items-center gap-1.5 truncate max-w-[120px]"><span class="font-bold">${medal}</span><span class="font-bold truncate">${escapeHTML(item.name||"Ẩn danh")}</span></div><span class="font-bold text-emerald-600">${item.mochi||0} 🍡</span></li>`;
+ }).join("");
+});
+
+function saveMochiToFirebase(){
+ if(currentUser)db.ref(`leaderboard/${currentUser.uid}`).set({name:currentUser.displayName||"Thành viên",avatar:currentUser.photoURL||"",mochi:totalMochi});
+}
+
+/* ===================== DỮ LIỆU WEBSITE ===================== */
+const DEFAULT_DATA={
+ group:{
+  name:"Nhóm Một Phá",slogan:"Cùng nhau chinh phục tri thức!",
+  topic:"Khoa học & Học tập",
+  description:"Trang web lưu trữ bài tập, nội dung ôn luyện và tài liệu chung của nhóm.",
+  logo:""
+ },
+ members:[
+  {name:"Thành Viên 1",role:"Trưởng Nhóm",bio:"Phụ trách tổng quan công việc.",avatar:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150"},
+  {name:"Thành Viên 2",role:"Thư Ký",bio:"Ghi chép và tổng hợp bài tập.",avatar:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150"},
+  {name:"Thành Viên 3",role:"Thuyết Trình Viên",bio:"Đại diện nhóm trình bày đề tài.",avatar:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150"},
+  {name:"Thành Viên 4",role:"Nội Dung",bio:"Chuẩn bị phần luyện tập & vận dụng.",avatar:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150"},
+  {name:"Thành Viên 5",role:"Kỹ Thuật",bio:"Quản lý slide và tài liệu.",avatar:"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150"}
+ ],
+ assignments:Array.from({length:28},(_,i)=>({id:i+1,title:`Bài ${i+1}`,practice:`Nội dung phần Luyện Tập cho Bài ${i+1}.`,application:`Nội dung phần Vận Dụng cho Bài ${i+1}.`})),
+ presentations:[{id:1,title:"Chủ đề 1: Tổng quan đề tài",date:"2026-10-24",link:"https://google.com",note:"Slide tuần 1"}]
+};
+
+let appData=DEFAULT_DATA;
+let currentEditingAssignmentId=null;
+let currentProfileMemberIndex=null;
+let currentAvatarBase64="";
+let currentLogoBase64="";
+let draggedAssignmentId=null;
+
+db.ref("webData").on("value",snapshot=>{
+ const data=snapshot.val();
+ if(data){
+  appData=data;
+  appData.group=appData.group||DEFAULT_DATA.group;
+  appData.members=appData.members||DEFAULT_DATA.members;
+  appData.assignments=Array.isArray(appData.assignments)?appData.assignments:Object.values(appData.assignments||{});
+  appData.presentations=Array.isArray(appData.presentations)?appData.presentations:Object.values(appData.presentations||{});
+  appData.members.forEach(m=>{if(!m.corner)m.corner=createDefaultCorner()});
+ }else{
+  appData=JSON.parse(JSON.stringify(DEFAULT_DATA));
+  appData.members.forEach(m=>m.corner=createDefaultCorner());
+  db.ref("webData").set(appData);
+ }
+ renderAll();
+});
+
+function saveDataToFirebase(){db.ref("webData").set(appData)}
+function switchTab(tabId){
+ document.querySelectorAll(".tab-content").forEach(el=>el.classList.remove("active"));
+ document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.classList.remove("text-emerald-600","bg-emerald-50");
+  btn.classList.add("text-slate-600");
+ });
+ document.getElementById(`tab-${tabId}`).classList.add("active");
+ const nav=document.getElementById(`nav-${tabId}`);
+ if(nav){nav.classList.add("text-emerald-600","bg-emerald-50");nav.classList.remove("text-slate-600")}
+}
+
+function renderAll(){
+ const g=appData.group||DEFAULT_DATA.group;
+ document.getElementById("brandNameDisplay").textContent=g.name||"Nhóm Một";
+ document.getElementById("brandSloganDisplay").textContent=g.slogan||"";
+ document.getElementById("homeGroupName").textContent=g.name||"";
+ document.getElementById("homeGroupSlogan").textContent=`"${g.slogan||""}"`;
+ document.getElementById("homeTopic").textContent=g.topic||"";
+ document.getElementById("homeDescription").textContent=g.description||"";
+ currentLogoBase64=g.logo||"";
+ [document.getElementById("brandLogoContainer"),document.getElementById("settingsLogoPreview")].forEach(el=>{
+  if(!el)return;
+  el.innerHTML=g.logo?`<img src="${g.logo}" class="w-full h-full object-cover rounded-xl">`:escapeHTML((g.name||"N").charAt(0).toUpperCase());
+ });
+ document.getElementById("settingGroupName").value=g.name||"";
+ document.getElementById("settingSlogan").value=g.slogan||"";
+ document.getElementById("settingTopic").value=g.topic||"";
+ document.getElementById("settingDescription").value=g.description||"";
+ document.getElementById("footerYear").textContent=new Date().getFullYear();
+ renderMembers();
+ renderAssignments();
+ renderPresentations();
+ if(currentProfileMemberIndex!==null)renderMemberProfile(currentProfileMemberIndex);
+ lucide.createIcons();
+}
+
+function renderMembers(){
+ const grid=document.getElementById("membersGrid");
+ grid.innerHTML=(appData.members||[]).map((m,i)=>`
+  <div role="button" tabindex="0" onclick="openMemberProfile(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberProfile(${i})}"
+   class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col items-center text-center space-y-3 relative group hover:border-emerald-400 hover:shadow-md transition cursor-pointer">
+   <img src="${m.avatar||""}" alt="Ảnh thành viên" class="w-20 h-20 rounded-full object-cover border-2 border-emerald-500/20 shadow-sm">
+   <div class="space-y-1"><h4 class="font-bold text-slate-900 text-sm">${escapeHTML(m.name||"Chưa đặt tên")}</h4>
+    <span class="inline-block bg-emerald-50 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-medium border border-emerald-200">${escapeHTML(m.role||"Thành viên")}</span>
+    <p class="text-xs text-slate-500 line-clamp-2 pt-1">${escapeHTML(m.bio||"Chưa có mô tả.")}</p></div>
+   <span class="mt-auto text-xs text-emerald-700 font-semibold flex items-center gap-1">Xem hồ sơ <i data-lucide="arrow-right" class="w-3 h-3"></i></span>
+  </div>`).join("");
+ lucide.createIcons();
+}
+
+function openMemberProfile(index){
+ if(!appData.members?.[index])return;
+ currentProfileMemberIndex=index;
+ document.querySelectorAll(".tab-content").forEach(el=>el.classList.remove("active"));
+ document.getElementById("tab-member-profile").classList.add("active");
+ renderMemberProfile(index);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderMemberProfile(index){
+ const member=appData.members?.[index];
+ if(!member){closeMemberProfile();return}
+ if(!member.corner)member.corner=createDefaultCorner();
+ document.getElementById("memberProfileAvatar").src=member.avatar||"";
+ document.getElementById("memberProfileName").textContent=member.name||"Chưa đặt tên";
+ document.getElementById("memberProfileRole").textContent=member.role||"Thành viên";
+ document.getElementById("memberProfileBio").textContent=member.bio||"Chưa có mô tả.";
+ document.getElementById("cornerOwnerName").textContent=member.name||"thành viên";
+ const canEdit=!!(currentUser&&ADMIN_EMAILS.includes((currentUser.email||"").toLowerCase()));
+ const editBtn=document.getElementById("memberProfileEditBtn");
+ editBtn.classList.toggle("hidden",!canEdit);
+ editBtn.classList.toggle("inline-flex",canEdit);
+ document.getElementById("memberProfilePermissionNote").textContent=canEdit
+  ?"Bạn có quyền chỉnh sửa hồ sơ thành viên bằng email quản trị đã được thêm."
+  :"Chỉ các email quản trị được thêm trong danh sách ADMIN_EMAILS mới có quyền chỉnh sửa hồ sơ.";
+ cornerRender(member.corner);
+}
+
+function editCurrentMemberProfile(){
+ if(!checkAdminPermission())return;
+ if(currentProfileMemberIndex===null)return;
+ openMemberModal(currentProfileMemberIndex);
+}
+function closeMemberProfile(){currentProfileMemberIndex=null;switchTab("home")}
+
+/* ===================== BÀI TẬP ===================== */
+function renderAssignments(){
+ const grid=document.getElementById("assignmentsGrid");
+ const assignments=appData.assignments||[];
+ grid.innerHTML=assignments.map((a,i)=>`
+  <div class="assignment-card bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md hover:border-emerald-400 transition flex flex-col justify-between space-y-3 group"
+   draggable="${currentUser&&ADMIN_EMAILS.includes((currentUser.email||"").toLowerCase())}"
+   data-assignment-id="${a.id}"
+   ondragstart="assignmentDragStart(event,${a.id})"
+   ondragover="assignmentDragOver(event)"
+   ondragleave="assignmentDragLeave(event)"
+   ondrop="assignmentDrop(event,${a.id})"
+   ondragend="assignmentDragEnd(event)">
+   <div class="flex items-start justify-between gap-2">
+    <div class="flex items-center gap-2">
+     <span class="drag-handle text-slate-300 group-hover:text-emerald-500" title="Kéo để sắp xếp"><i data-lucide="grip-vertical" class="w-4 h-4"></i></span>
+     <h3 class="font-bold text-slate-800 group-hover:text-emerald-600 transition text-base">${escapeHTML(a.title||"Bài tập")}</h3>
+    </div>
+    <button onclick="event.stopPropagation();deleteAssignment(${Number(a.id)})" title="Xóa bài" class="text-slate-300 hover:text-red-500 p-1 rounded transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+   </div>
+   <p class="text-xs text-slate-400">Gồm phần Luyện tập & Vận dụng</p>
+   <button onclick="openAssignmentDetail(${Number(a.id)})" class="w-full bg-slate-50 group-hover:bg-emerald-600 group-hover:text-white text-slate-700 font-medium text-xs py-2 rounded-lg transition flex items-center justify-center gap-1">Xem chi tiết <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+  </div>`).join("");
+ lucide.createIcons();
+}
+
+function assignmentDragStart(event,id){
+ if(!checkAdminPermission()){event.preventDefault();return}
+ draggedAssignmentId=id;
+ event.dataTransfer.effectAllowed="move";
+ event.dataTransfer.setData("text/plain",String(id));
+ event.currentTarget.classList.add("dragging");
+}
+function assignmentDragOver(event){
+ if(draggedAssignmentId===null)return;
+ event.preventDefault();
+ event.dataTransfer.dropEffect="move";
+ event.currentTarget.classList.add("drag-over");
+}
+function assignmentDragLeave(event){event.currentTarget.classList.remove("drag-over")}
+function assignmentDrop(event,targetId){
+ event.preventDefault();
+ event.currentTarget.classList.remove("drag-over");
+ if(!checkAdminPermission())return;
+ const sourceId=Number(event.dataTransfer.getData("text/plain")||draggedAssignmentId);
+ if(!sourceId||sourceId===targetId)return;
+ const list=appData.assignments;
+ const from=list.findIndex(a=>Number(a.id)===sourceId);
+ const to=list.findIndex(a=>Number(a.id)===targetId);
+ if(from<0||to<0)return;
+ const [moved]=list.splice(from,1);
+ list.splice(to,0,moved);
+ saveDataToFirebase();
+ renderAssignments();
+}
+function assignmentDragEnd(event){
+ event.currentTarget.classList.remove("dragging");
+ document.querySelectorAll(".assignment-card").forEach(el=>el.classList.remove("drag-over","dragging"));
+ draggedAssignmentId=null;
+}
+
+function renderPresentations(){
+ const list=document.getElementById("presentationsList"),items=appData.presentations||[];
+ if(!items.length){list.innerHTML='<div class="p-8 text-center text-slate-400 bg-white rounded-xl border border-slate-200">Chưa có bài thuyết trình nào.</div>';return}
+ list.innerHTML=items.map((p,i)=>`
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+   <div class="space-y-1"><h4 class="font-bold text-slate-900">${escapeHTML(p.title||"")}</h4>
+    <div class="flex items-center gap-3 text-xs text-slate-500"><span><i data-lucide="calendar" class="w-3.5 h-3.5 inline"></i> ${escapeHTML(p.date||"")}</span><span>${escapeHTML(p.note||"")}</span></div>
+   </div>
+   <div class="flex items-center gap-2"><a href="${escapeHTML(p.link||"#")}" target="_blank" rel="noopener" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 transition"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Mở Link Slide</a>
+   <button onclick="deletePresentation(${i})" class="text-slate-400 hover:text-red-500 p-1.5 rounded"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>
+  </div>`).join("");
+ lucide.createIcons();
+}
+
+function openAssignmentDetail(id){
+ if(!checkAdminPermission())return;
+ currentEditingAssignmentId=id;
+ const item=(appData.assignments||[]).find(a=>Number(a.id)===Number(id));
+ if(!item)return;
+ document.getElementById("detailTitleInput").value=item.title||"";
+ document.getElementById("detailPracticeInput").value=item.practice||"";
+ document.getElementById("detailApplicationInput").value=item.application||"";
+ document.getElementById("assignmentListView").classList.add("hidden");
+ document.getElementById("assignmentDetailView").classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function closeAssignmentDetail(){
+ document.getElementById("assignmentDetailView").classList.add("hidden");
+ document.getElementById("assignmentListView").classList.remove("hidden");
+ currentEditingAssignmentId=null;
+}
+function saveCurrentAssignmentDetail(){
+ if(!checkAdminPermission()||!currentEditingAssignmentId)return;
+ const item=(appData.assignments||[]).find(a=>Number(a.id)===Number(currentEditingAssignmentId));
+ if(!item)return;
+ item.title=document.getElementById("detailTitleInput").value.trim()||item.title;
+ item.practice=document.getElementById("detailPracticeInput").value;
+ item.application=document.getElementById("detailApplicationInput").value;
+ saveDataToFirebase();
+ alert("Đã lưu và đồng bộ thành công cho cả nhóm!");
+ closeAssignmentDetail();
+}
+function addNewAssignment(){
+ if(!checkAdminPermission())return;
+ const nextNum=(appData.assignments||[]).length+1;
+ const title=prompt("Nhập tên bài tập mới:",`Bài ${nextNum}`);
+ if(!title)return;
+ appData.assignments.push({id:Date.now(),title,practice:"",application:""});
+ saveDataToFirebase();
+}
+function deleteAssignment(id){
+ if(!checkAdminPermission())return;
+ if(!confirm("Bạn có chắc chắn muốn xóa bài tập này?"))return;
+ appData.assignments=appData.assignments.filter(a=>Number(a.id)!==Number(id));
+ saveDataToFirebase();
+}
+
+function addNewPresentation(){
+ if(!checkAdminPermission())return;
+ const title=prompt("Nhập tiêu đề bài thuyết trình:");
+ if(!title)return;
+ const link=prompt("Nhập đường link slide/video (Google Slides, Canva...):","https://");
+ if(!link)return;
+ appData.presentations=appData.presentations||[];
+ appData.presentations.push({id:Date.now(),title,date:new Date().toISOString().split("T")[0],link,note:"Bài thuyết trình nhóm"});
+ saveDataToFirebase();
+}
+function deletePresentation(index){
+ if(!checkAdminPermission())return;
+ if(confirm("Xóa bài thuyết trình này?")){appData.presentations.splice(index,1);saveDataToFirebase()}
+}
+
+/* ===================== CHỈNH SỬA THÀNH VIÊN ===================== */
+function openMemberModal(index){
+ if(!checkAdminPermission())return;
+ const m=appData.members[index];
+ document.getElementById("memberIndex").value=index;
+ document.getElementById("memberNameInput").value=m.name||"";
+ document.getElementById("memberRoleInput").value=m.role||"";
+ document.getElementById("memberBioInput").value=m.bio||"";
+ document.getElementById("memberAvatarPreview").src=m.avatar||"";
+ currentAvatarBase64=m.avatar||"";
+ document.getElementById("memberModal").classList.remove("hidden");
+}
+function closeMemberModal(){document.getElementById("memberModal").classList.add("hidden")}
+document.getElementById("memberAvatarInput").addEventListener("change",function(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=evt=>{currentAvatarBase64=evt.target.result;document.getElementById("memberAvatarPreview").src=currentAvatarBase64};
+ reader.readAsDataURL(file);
+});
+function saveMember(e){
+ e.preventDefault();if(!checkAdminPermission())return;
+ const idx=Number(document.getElementById("memberIndex").value);
+ const old=appData.members[idx]||{};
+ appData.members[idx]={...old,name:document.getElementById("memberNameInput").value,role:document.getElementById("memberRoleInput").value,bio:document.getElementById("memberBioInput").value,avatar:currentAvatarBase64};
+ saveDataToFirebase();closeMemberModal();renderMembers();
+ if(currentProfileMemberIndex!==null)renderMemberProfile(currentProfileMemberIndex);
+}
+
+document.getElementById("logoFileInput").addEventListener("change",function(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=evt=>{currentLogoBase64=evt.target.result;document.getElementById("settingsLogoPreview").innerHTML=`<img src="${currentLogoBase64}" class="w-full h-full object-cover rounded-xl">`};
+ reader.readAsDataURL(file);
+});
+function saveSettings(e){
+ e.preventDefault();if(!checkAdminPermission())return;
+ appData.group=appData.group||{};
+ appData.group.name=document.getElementById("settingGroupName").value;
+ appData.group.slogan=document.getElementById("settingSlogan").value;
+ appData.group.topic=document.getElementById("settingTopic").value;
+ appData.group.description=document.getElementById("settingDescription").value;
+ if(currentLogoBase64)appData.group.logo=currentLogoBase64;
+ saveDataToFirebase();alert("Đã lưu cài đặt và đồng bộ thành công cho cả nhóm!");
+}
+
+/* ===================== GÓC RIÊNG - NỘI DUNG V3 ===================== */
+const cornerThemes=[
+ ["#69b99a","#dff4e9","#edf7f0","#eaf7ee","#cfe5d4","#dcecdf"],
+ ["#e8a8b7","#fbe8ed","#fff1f4","#fff0f3","#f0cbd5","#f7dce3"],
+ ["#9daee8","#e9edff","#f0f2ff","#edf0ff","#cbd3f3","#dce1fa"],
+ ["#d9ad70","#fbf0dc","#fff8eb","#fff6e8","#ead4af","#f4e4c9"],
+ ["#b99bd8","#f2eafa","#f8f2fc","#f7f0fb","#ddc9eb","#eadcf3"],
+ ["#82b8d5","#e5f3fa","#eef8fd","#eaf6fc","#c7e0ef","#d8ebf5"]
+];
+
+const cornerPetArt={
+ dog:{name:"Chó",label:"Gâu gâu! Bạn nhỏ đang chạy quanh đây.",rows:["....bb....","...bwwb...","..bwwwwb..","..bwwwwbb.",".bbwwwwwwb","bwwwwwwwwb","bwwbwwbwwb","bwwwwwwwwb",".bwwwwwwb.","..bbbbbb..","..b.bb.b..",".b..bb..b.","b...bb...b","....bb...."],colors:{b:"#8a5738",w:"#f4e6c9"}},
+ cat:{name:"Mèo",label:"Meo~ Bạn nhỏ đang rón rén khám phá.",rows:["b..b..b..b","bb.b..b.bb",".bbwwwwbb.","..bwwwwb..","..wwwwww..","..wbbbbw..","..wwwwww..","...wwww...","...bbbb...","..b....b..",".bb....bb.","b........b"],colors:{b:"#4b4b4b",w:"#f2c7a5"}},
+ panda:{name:"Gấu trúc",label:"Bạn nhỏ đang lững thững đi dạo.",rows:["..bb....bb..",".bbbb..bbbb.","..wwbbbbww..","..wbbwwbbw..","..wbbwwbbw..","..wwwwwwww..","...wwwwww...","...wwbbww...","....wwww....","...bbbbbb...","..bb....bb..",".bb......bb."],colors:{b:"#252b2a",w:"#f7f7ed"}},
+ snake:{name:"Rắn",label:"Bạn nhỏ đang trườn quanh chiếc sân pixel.",rows:["....gggg....","...gwwwwg...","..gggggggg..","..gwwggwwg..","...gggggg...","......gggg..","......gggg..","..ggggggg...","..gwwwwgg...","..gggggg....","....gg......","....gg......",".....gggg...","......gggg.."],colors:{g:"#5caa69",w:"#f7f1cf"}},
+ bear:{name:"Gấu nâu",label:"Bạn nhỏ đang chậm rãi đi dạo.",rows:["...bbbbbb...","..bbbbbbbb..",".bbwwbbwwbb.",".bbwwbbwwbb.","..bbbbbbbb..","..bb....bb..","..bbbbbbbb..","...bbbbbb...","...bbbbbb...","..bb....bb..",".bb......bb.","bb........bb"],colors:{b:"#95613e",w:"#f3dfbd"}}
+};
+
+function createDefaultCorner(){
+ return {
+  cover:"",avatar:"https://api.dicebear.com/9.x/adventurer/svg?seed=Mochi",
+  nickname:"Mochi.exe",quote:"Mỗi ngày một chút, rồi sẽ thành điều lớn lao.",
+  mood:"☁️ đang chill",description:"Đây là góc nhỏ để mình giới thiệu về bản thân, ghi lại những điều mình thích và bất cứ điều gì mình muốn chia sẻ.",
+  theme:0,icon:"✦",petType:"cat",achievements:[],todos:[],favorites:[],spotify:""
+ };
+}
+let cornerState=createDefaultCorner();
+let cornerPetTimer=null;
+let cornerSelectedTheme=0,cornerSelectedIcon="✦",cornerSelectedPet="cat";
+
+function cornerSaveState(){
+ if(currentProfileMemberIndex===null)return;
+ const member=appData.members[currentProfileMemberIndex];
+ if(!member)return;
+ member.corner=JSON.parse(JSON.stringify(cornerState));
+ saveDataToFirebase();
+}
+
+function cornerLoadState(data){
+ cornerState={...createDefaultCorner(),...(data||{})};
+ cornerState.achievements=Array.isArray(cornerState.achievements)?cornerState.achievements:[];
+ cornerState.todos=Array.isArray(cornerState.todos)?cornerState.todos:[];
+ cornerState.favorites=Array.isArray(cornerState.favorites)?cornerState.favorites:[];
+ cornerSelectedTheme=Number(cornerState.theme)||0;
+ cornerSelectedIcon=cornerState.icon||"✦";
+ cornerSelectedPet=cornerState.petType||"cat";
+}
+
+function cornerRender(data){
+ cornerLoadState(data);
+ const root=document.getElementById("memberCorner");
+ root.style.setProperty("--ca",cornerThemes[cornerSelectedTheme][0]);
+ root.style.setProperty("--cp",cornerThemes[cornerSelectedTheme][1]);
+ root.style.setProperty("--cpage",cornerThemes[cornerSelectedTheme][2]);
+ root.style.setProperty("--csky",cornerThemes[cornerSelectedTheme][3]);
+ root.style.setProperty("--cground",cornerThemes[cornerSelectedTheme][4]);
+ root.style.setProperty("--cfloor",cornerThemes[cornerSelectedTheme][5]);
+
+ document.getElementById("cornerCover").style.backgroundImage=cornerState.cover?`url("${cornerState.cover}")`:"";
+ document.getElementById("cornerAvatar").src=cornerState.avatar||"";
+ document.getElementById("cornerNickname").textContent=cornerState.nickname||"Chưa đặt biệt danh";
+ document.getElementById("cornerQuote").textContent="“"+(cornerState.quote||"")+"”";
+ document.getElementById("cornerMood").textContent=cornerState.mood||"";
+ document.getElementById("cornerDescription").textContent=cornerState.description||"Chưa có mô tả.";
+
+ cornerRenderLists();
+ cornerRenderFavorites();
+ cornerSetSpotify(cornerState.spotify||"");
+ cornerStartPet();
+}
+
+function cornerRenderLists(){
+ const achievement=document.getElementById("cornerAchievementList");
+ achievement.innerHTML=cornerState.achievements.length
+  ?cornerState.achievements.map((v,i)=>`<div class="c-achievement"><span class="c-num">${i+1}.</span><span>${escapeHTML(v)}</span></div>`).join("")
+  :'<div class="c-empty">Chưa có thành tích nào.</div>';
+
+ const todo=document.getElementById("cornerTodoList");
+ todo.innerHTML=cornerState.todos.length
+  ?cornerState.todos.map((v,i)=>`<label class="c-todo ${v.done?"done":""}"><input type="checkbox" ${v.done?"checked":""} onchange="cornerToggleTodo(${i},this.checked)"><span>${escapeHTML(v.text)}</span></label>`).join("")
+  :'<div class="c-empty">Chưa có việc cần làm.</div>';
+
+ const editA=document.getElementById("cornerEditAchievementList");
+ if(editA)editA.innerHTML=cornerState.achievements.length
+  ?cornerState.achievements.map((v,i)=>`<div class="c-achievement"><span class="c-num">${i+1}.</span><span style="flex:1">${escapeHTML(v)}</span><button class="c-btn" type="button" onclick="cornerRemoveAchievement(${i})">×</button></div>`).join("")
+  :'<div class="c-empty">Chưa thêm thành tích.</div>';
+
+ const editT=document.getElementById("cornerEditTodoList");
+ if(editT)editT.innerHTML=cornerState.todos.length
+  ?cornerState.todos.map((v,i)=>`<div class="c-achievement"><span style="flex:1">${escapeHTML(v.text)} ${v.done?"✓":""}</span><button class="c-btn" type="button" onclick="cornerRemoveTodo(${i})">×</button></div>`).join("")
+  :'<div class="c-empty">Chưa thêm công việc.</div>';
+}
+
+function cornerRenderFavorites(){
+ const area=document.getElementById("cornerFavoriteGallery");
+ area.innerHTML=cornerState.favorites.length
+  ?cornerState.favorites.map(item=>`<article class="c-favorite-item"><img class="c-favorite-img" src="${item.src}" alt="${escapeHTML(item.name||"Nhân vật yêu thích")}"><div class="c-favorite-caption">${escapeHTML(item.name||"Nhân vật yêu thích")}</div></article>`).join("")
+  :'<div class="c-empty">Chưa thêm nhân vật yêu thích.</div>';
+
+ const edit=document.getElementById("cornerEditFavoriteList");
+ if(edit)edit.innerHTML=cornerState.favorites.length
+  ?cornerState.favorites.map((item,i)=>`<div class="c-favorite-row"><img src="${item.src}" alt=""><span>${escapeHTML(item.name||"Nhân vật "+(i+1))}</span><button class="c-btn" type="button" onclick="cornerRemoveFavorite(${i})">×</button></div>`).join("")
+  :'<div class="c-empty">Chưa có ảnh nào được thêm.</div>';
+}
+
+function cornerEditOpen(){
+ if(currentProfileMemberIndex===null)return;
+ cornerLoadState(appData.members[currentProfileMemberIndex].corner);
+ document.getElementById("cornerEditName").value=cornerState.nickname||"";
+ document.getElementById("cornerEditQuote").value=cornerState.quote||"";
+ document.getElementById("cornerEditMood").value=cornerState.mood||"";
+ document.getElementById("cornerEditDescription").value=cornerState.description||"";
+ document.getElementById("cornerEditSpotify").value=cornerState.spotify||"";
+ document.getElementById("cornerFavoriteCaption").value="";
+ document.getElementById("cornerModal").classList.add("show");
+ cornerBuildControls();
+ cornerRenderLists();
+ cornerRenderFavorites();
+}
+function cornerEditClose(){document.getElementById("cornerModal").classList.remove("show")}
+
+function cornerBuildControls(){
+ const swatches=document.getElementById("cornerSwatches");
+ swatches.innerHTML="";
+ cornerThemes.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.className="c-swatch"+(i===cornerSelectedTheme?" sel":"");
+  b.style.background=t[0];b.title="Màu "+(i+1);
+  b.onclick=()=>{cornerSelectedTheme=i;cornerState.theme=i;cornerBuildControls()};
+  swatches.appendChild(b);
+ });
+
+ const icons=document.getElementById("cornerIcons");
+ icons.innerHTML="";
+ ["✦","♡","🌸","🍀","⭐","☁️","🦋","🍓","🌙","🍄","🐾","🎧"].forEach(x=>{
+  const b=document.createElement("button");
+  b.textContent=x;b.className=x===cornerSelectedIcon?"sel":"";
+  b.onclick=()=>{cornerSelectedIcon=x;cornerState.icon=x;cornerBuildControls()};
+  icons.appendChild(b);
+ });
+
+ const pets=document.getElementById("cornerPetOptions");
+ pets.innerHTML="";
+ Object.keys(cornerPetArt).forEach(type=>{
+  const b=document.createElement("button");
+  b.className="c-pet-choice"+(type===cornerSelectedPet?" sel":"");
+  b.innerHTML=cornerSpriteSVG(type)+`<span>${cornerPetArt[type].name}</span>`;
+  b.onclick=()=>{cornerSelectedPet=type;cornerState.petType=type;cornerBuildControls();cornerDrawPet()};
+  pets.appendChild(b);
+ });
+}
+
+function cornerAddAchievement(){
+ const v=document.getElementById("cornerNewAchievement").value.trim();
+ if(!v)return;
+ cornerState.achievements.push(v);
+ document.getElementById("cornerNewAchievement").value="";
+ cornerRenderLists();
+}
+function cornerRemoveAchievement(i){cornerState.achievements.splice(i,1);cornerRenderLists()}
+function cornerAddTodo(){
+ const v=document.getElementById("cornerNewTodo").value.trim();
+ if(!v)return;
+ cornerState.todos.push({text:v,done:false});
+ document.getElementById("cornerNewTodo").value="";
+ cornerRenderLists();
+}
+function cornerRemoveTodo(i){cornerState.todos.splice(i,1);cornerRenderLists()}
+function cornerToggleTodo(i,checked){
+ cornerState.todos[i].done=checked;
+ cornerSaveState();
+ cornerRenderLists();
+}
+
+function cornerAddFavorite(){
+ const file=document.getElementById("cornerFavoriteFile").files[0];
+ if(!file){alert("Chọn ảnh nhân vật trước nha.");return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  cornerState.favorites.push({src:reader.result,name:document.getElementById("cornerFavoriteCaption").value.trim()||"Nhân vật yêu thích"});
+  document.getElementById("cornerFavoriteFile").value="";
+  document.getElementById("cornerFavoriteCaption").value="";
+  cornerRenderFavorites();
+ };
+ reader.readAsDataURL(file);
+}
+function cornerRemoveFavorite(i){cornerState.favorites.splice(i,1);cornerRenderFavorites()}
+
+function cornerUpload(event,where){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  if(where==="avatar")cornerState.avatar=reader.result;
+  else cornerState.cover=reader.result;
+  if(where==="avatar")document.getElementById("cornerAvatar").src=reader.result;
+  else document.getElementById("cornerCover").style.backgroundImage=`url("${reader.result}")`;
+ };
+ reader.readAsDataURL(file);
+}
+
+function cornerApplyEdit(){
+ cornerState.nickname=document.getElementById("cornerEditName").value.trim()||"Chưa đặt biệt danh";
+ cornerState.quote=document.getElementById("cornerEditQuote").value.trim();
+ cornerState.mood=document.getElementById("cornerEditMood").value.trim();
+ cornerState.description=document.getElementById("cornerEditDescription").value.trim()||"Chưa có mô tả.";
+ cornerState.spotify=document.getElementById("cornerEditSpotify").value.trim();
+ cornerState.theme=cornerSelectedTheme;
+ cornerState.icon=cornerSelectedIcon;
+ cornerState.petType=cornerSelectedPet;
+
+ cornerSaveState();
+ cornerRender(cornerState);
+ cornerEditClose();
+ cornerRain();
+}
+
+function cornerSetSpotify(raw){
+ const area=document.getElementById("cornerSpotifyArea");
+ area.innerHTML="";
+ if(!raw){area.className="c-music-empty";area.textContent="Chưa thêm playlist Spotify.";return}
+ try{
+  const u=new URL(raw);
+  if(!u.hostname.endsWith("spotify.com"))throw new Error("Invalid Spotify URL");
+  const path=u.pathname.replace(/^\/embed\//,"/");
+  const frame=document.createElement("iframe");
+  frame.className="c-spotify";
+  frame.src="https://open.spotify.com/embed"+path;
+  frame.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  frame.loading="lazy";
+  area.className="";
+  area.appendChild(frame);
+ }catch(e){
+  area.className="c-music-empty";
+  area.textContent="Link Spotify chưa hợp lệ. Hãy nhập link open.spotify.com.";
+ }
+}
+
+function cornerSpriteSVG(type){
+ const art=cornerPetArt[type],cell=6,w=Math.max(...art.rows.map(r=>r.length));
+ let rects="";
+ art.rows.forEach((row,y)=>[...row].forEach((c,x)=>{
+  if(c===".")return;
+  rects+=`<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}" fill="${art.colors[c]||"#333"}"/>`;
+ }));
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w*cell} ${art.rows.length*cell}" shape-rendering="crispEdges">${rects}<rect x="${w*cell*.39}" y="${art.rows.length*cell*.42}" width="4" height="4" fill="#242b27"/><rect x="${w*cell*.66}" y="${art.rows.length*cell*.42}" width="4" height="4" fill="#242b27"/></svg>`;
+}
+function cornerDrawPet(){
+ document.getElementById("cornerPetSprite").innerHTML=cornerSpriteSVG(cornerSelectedPet);
+ document.getElementById("cornerPetLabel").textContent=cornerPetArt[cornerSelectedPet].label;
+}
+function cornerMovePet(){
+ const stage=document.getElementById("cornerPetStage");
+ const pet=document.getElementById("cornerPetSprite");
+ if(!stage||!pet)return;
+ const maxX=Math.max(0,stage.clientWidth-92),maxY=Math.max(0,stage.clientHeight-100);
+ pet.style.left=(Math.random()*maxX)+"px";
+ pet.style.top=(15+Math.random()*maxY*.7)+"px";
+ pet.style.transform=Math.random()>.5?"scaleX(-1)":"scaleX(1)";
+}
+function cornerStartPet(){
+ clearInterval(cornerPetTimer);
+ cornerDrawPet();
+ cornerMovePet();
+ cornerPetTimer=setInterval(cornerMovePet,3300);
+}
+function cornerRain(){
+ for(let i=0;i<22;i++){
+  const d=document.createElement("span");
+  d.className="c-drop";
+  d.textContent=[cornerSelectedIcon,"✦","♡","☁","✿"][Math.floor(Math.random()*5)];
+  d.style.left=Math.random()*100+"vw";
+  d.style.color=cornerThemes[cornerSelectedTheme][0];
+  d.style.animationDelay=Math.random()*.6+"s";
+  document.body.append(d);
+  setTimeout(()=>d.remove(),2400);
+ }
+}
+
+/* ===================== LƯU CÀI ĐẶT GÓC RIÊNG ===================== */
+/* Mỗi thành viên có một object corner riêng trong appData.members[index].
+   Khi chỉnh sửa góc riêng, dữ liệu được ghi vào Firebase tại webData. */
+
+/* ===================== POMODORO PIXEL ===================== */
+const canvas=document.getElementById("mochiCanvas");
+const ctx=canvas.getContext("2d");
+let state="SLEEPING",rabbitX=35,frame=0,mochiOnTable=0,totalMochi=0,pauseCount=0,totalPauseTrack=0;
+let timer=null,totalSeconds=25*60,currentSeconds=totalSeconds,elapsedSeconds=0;
+
+function render(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#fef3c7";ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#fde68a";ctx.fillRect(0,120,canvas.width,30);
+ ctx.fillStyle="#b45309";ctx.fillRect(20,100,45,18);
+ ctx.fillStyle="#fef08a";ctx.fillRect(25,96,35,12);
+ ctx.fillStyle="#78350f";ctx.fillRect(220,85,45,35);
+ ctx.fillStyle="#451a03";ctx.fillRect(225,90,35,25);
+ ctx.fillStyle="#fff";ctx.fillRect(232,87,21,8);
+ ctx.fillStyle="#cbd5e1";ctx.fillRect(275,105,35,6);
+ if(mochiOnTable>0){
+  ctx.fillStyle="#fff";ctx.fillRect(282,95,20,12);
+  ctx.fillStyle="#047857";ctx.font="16px VT323";ctx.fillText(`x${mochiOnTable}`,275,90);
+ }
+ if(state==="SLEEPING"){
+  ctx.fillStyle="#fff";ctx.fillRect(28,92,28,16);
+  ctx.fillStyle="#4f46e5";ctx.font="16px VT323";
+  const zOff=(frame%40)/4;
+  ctx.fillText("Z",40+zOff,82-zOff);ctx.fillText("z",50+zOff,72-zOff);
+ }else if(state==="WALKING_OUT"){
+  if(rabbitX<180)rabbitX+=1;
+  drawRabbitPixel(rabbitX,85);
+  if(rabbitX>=180)state="WORKING";
+ }else if(state==="WORKING"){
+  rabbitX=180;drawRabbitPixel(rabbitX,85);ctx.fillStyle="#92400e";
+  if(Math.floor(frame/20)%2===0){ctx.fillRect(205,82,22,7);ctx.fillRect(220,70,7,22)}
+  else{ctx.fillRect(195,55,7,25);ctx.fillRect(190,50,22,7)}
+ }else if(state==="WALKING_BACK"){
+  if(rabbitX>35)rabbitX-=1;
+  drawRabbitPixel(rabbitX,85);
+  if(rabbitX<=35){state="SLEEPING";document.getElementById("statusText").textContent="Thỏ đang cuộn tròn ngủ... 💤"}
+ }else if(state==="PIKACHU_STEALING"){
+  drawPikachuPixel(180,80);ctx.fillStyle="#b91c1c";ctx.font="16px VT323";ctx.fillText("⚡ Pikachu lấy trộm bánh!",110,65);
+ }
+ frame++;
+ requestAnimationFrame(render);
+}
+function drawRabbitPixel(x,y){
+ ctx.fillStyle="#fff";ctx.fillRect(x,y+10,24,18);ctx.fillRect(x+4,y,16,14);ctx.fillRect(x+6,y-10,4,12);ctx.fillRect(x+14,y-10,4,12);
+ ctx.fillStyle="#f43f5e";ctx.fillRect(x+7,y-7,2,8);ctx.fillRect(x+15,y-7,2,8);
+ ctx.fillStyle="#000";ctx.fillRect(x+12,y+4,2,3);
+}
+function drawPikachuPixel(x,y){
+ ctx.fillStyle="#facc15";ctx.fillRect(x,y+5,28,22);ctx.fillRect(x+4,y-8,20,15);
+ ctx.fillStyle="#ef4444";ctx.fillRect(x+2,y+2,4,4);ctx.fillRect(x+20,y+2,4,4);
+ ctx.fillStyle="#facc15";ctx.fillRect(x+2,y-18,4,12);ctx.fillRect(x+18,y-18,4,12);
+ ctx.fillStyle="#000";ctx.fillRect(x+2,y-18,4,4);ctx.fillRect(x+18,y-18,4,4);ctx.fillRect(x+8,y-3,3,3);ctx.fillRect(x+15,y-3,3,3);
+}
+function updateDisplay(){
+ const m=Math.floor(currentSeconds/60).toString().padStart(2,"0");
+ const s=(currentSeconds%60).toString().padStart(2,"0");
+ document.getElementById("timerDisplay").textContent=`${m}:${s}`;
+ document.getElementById("pauseCountDisplay").textContent=pauseCount;
+ document.getElementById("totalMochiDisplay").textContent=totalMochi;
+}
+function startTimer(){
+ if(timer)return;
+ state="WALKING_OUT";
+ document.getElementById("statusText").textContent="Thỏ đang đi ra cối giã... 🔨";
+ timer=setInterval(()=>{
+  if(currentSeconds>0){
+   currentSeconds--;elapsedSeconds++;
+   if(elapsedSeconds%120===0){mochiOnTable++;totalMochi++;saveMochiToFirebase()}
+   updateDisplay();
+  }else{
+   clearInterval(timer);timer=null;
+   alert(`🎉 Xuất sắc! Bạn hoàn thành phiên học và giữ được ${mochiOnTable} bánh Mochi!`);
+   state="WALKING_BACK";elapsedSeconds=0;mochiOnTable=0;saveMochiToFirebase();updateDisplay();
+  }
+ },1000);
+}
+function pauseTimer(){
+ if(!timer)return;
+ clearInterval(timer);timer=null;pauseCount++;totalPauseTrack++;
+ if(totalPauseTrack>=3){
+  totalPauseTrack=0;state="PIKACHU_STEALING";
+  let stolenCount=Math.floor(Math.random()*Math.max(1,mochiOnTable+2))+1;
+  stolenCount=Math.min(stolenCount,mochiOnTable);
+  setTimeout(()=>{
+   totalMochi=Math.max(0,totalMochi-stolenCount);
+   mochiOnTable=Math.max(0,mochiOnTable-stolenCount);
+   saveMochiToFirebase();
+   alert(`⚡ Ôi không! Pikachu xuất hiện và lấy trộm mất ${stolenCount} bánh Mochi!`);
+   state="WALKING_BACK";updateDisplay();
+  },1800);
+ }else{
+  state="WALKING_BACK";
+  document.getElementById("statusText").textContent="Tạm dừng. Thỏ đi về ổ... 💤";
+ }
+ updateDisplay();
+}
+function resetTimer(){
+ if(timer){clearInterval(timer);timer=null}
+ state="WALKING_BACK";rabbitX=35;currentSeconds=totalSeconds;elapsedSeconds=0;mochiOnTable=0;pauseCount=0;totalPauseTrack=0;
+ document.getElementById("statusText").textContent="Thỏ đang cuộn tròn ngủ... 💤";
+ updateDisplay();
+}
+function setTimePreset(minutes){
+ resetTimer();totalSeconds=minutes*60;currentSeconds=totalSeconds;
+ document.getElementById("customMinutesInput").value=minutes;updateDisplay();
+}
+function applyCustomTime(){
+ let mins=parseInt(document.getElementById("customMinutesInput").value)||25;
+ mins=Math.min(120,Math.max(1,mins));
+ setTimePreset(mins);
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* KHỞI TẠO */
+render();
+updateDisplay();
+</script>
 </body>
 </html>
