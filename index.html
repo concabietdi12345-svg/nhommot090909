@@ -199,24 +199,7 @@ canvas{image-rendering:pixelated}
  </div>
 </section>
 
-<!-- HỒ SƠ THÀNH VIÊN + GÓC RIÊNG V3 -->
-<section id="tab-member-profile" class="tab-content space-y-6">
- <div class="flex items-center justify-between gap-3">
-  <button onclick="closeMemberProfile()" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-emerald-600 transition"><i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại Thành Viên</button>
-  <button id="memberProfileEditBtn" onclick="editCurrentMemberProfile()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium items-center gap-2"><i data-lucide="edit-3" class="w-4 h-4"></i> Chỉnh sửa hồ sơ</button>
- </div>
 
- <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-  <div class="h-32 sm:h-44 bg-gradient-to-r from-emerald-600 to-teal-700"></div>
-  <div class="px-6 pb-8">
-   <div class="-mt-14 sm:-mt-16 mb-5"><img id="memberProfileAvatar" src="" alt="Ảnh đại diện thành viên" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border-4 border-white shadow-md bg-white"></div>
-   <div class="space-y-3">
-    <div><h2 id="memberProfileName" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tên thành viên</h2><span id="memberProfileRole" class="inline-block mt-2 bg-emerald-50 text-emerald-700 text-sm px-3 py-1 rounded-full font-medium border border-emerald-200"></span></div>
-    <div class="border-t border-slate-100 pt-5"><h3 class="text-sm font-bold uppercase tracking-wide text-slate-400 mb-2">Giới thiệu</h3><p id="memberProfileBio" class="text-slate-700 leading-7 whitespace-pre-wrap">Chưa có mô tả.</p></div>
-    <p id="memberProfilePermissionNote" class="text-xs text-slate-400 pt-2"></p>
-   </div>
-  </div>
- </div>
 
  <!-- GÓC RIÊNG V3 CHỈ HIỆN TRONG HỒ SƠ TỪNG THÀNH VIÊN -->
  <div id="memberCorner" class="corner-root">
