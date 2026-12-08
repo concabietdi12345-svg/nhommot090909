@@ -16,7 +16,25 @@
 
 <style>
 *{box-sizing:border-box}
-body{font-family:Inter,sans-serif}
+body{font-family:Inter,sans-serif;transition:background-color .25s ease}
+body.profile-theme-active{background:var(--profile-page-bg,#f8fafc)}
+/* GIAO DIỆN TOÀN TRANG - ĐƯỢC CHỌN TRONG CÀI ĐẶT */
+body.site-theme-active{background:var(--site-page)!important;color:var(--site-text)}
+body.site-theme-active header{background:var(--site-surface)!important;border-color:var(--site-border)!important}
+body.site-theme-active main .bg-white,
+body.site-theme-active #tab-settings > div{background:var(--site-surface)!important;border-color:var(--site-border)!important}
+body.site-theme-active .nav-btn.text-emerald-600{background:var(--site-soft)!important;color:var(--site-accent)!important}
+body.site-theme-active .nav-btn{border-color:transparent}
+body.site-theme-active #tab-home>div:first-child{background:linear-gradient(115deg,var(--site-accent),var(--site-accent-2))!important}
+body.site-theme-active #brandLogoContainer{background:var(--site-accent)!important;border-color:var(--site-accent-2)!important}
+body.site-theme-active .text-emerald-600,
+body.site-theme-active .text-emerald-700{color:var(--site-accent)!important}
+body.site-theme-active .border-slate-200,
+body.site-theme-active .border-slate-300{border-color:var(--site-border)!important}
+body.site-theme-active .bg-emerald-50{background:var(--site-soft)!important}
+body.site-theme-active .bg-emerald-600{background:var(--site-accent)!important}
+.site-theme-choice{border:2px solid transparent;transition:.15s}
+.site-theme-choice[aria-pressed="true"]{border-color:var(--site-accent);box-shadow:0 0 0 3px var(--site-soft)}
 .pixel-font{font-family:VT323,monospace}
 .pixel-box{border:3px solid #1e293b;box-shadow:3px 3px 0 #1e293b}
 .pixel-btn{border:2px solid #1e293b;box-shadow:2px 2px 0 #1e293b;transition:all .1s}
@@ -206,18 +224,6 @@ canvas{image-rendering:pixelated}
   <button id="memberProfileEditBtn" onclick="editCurrentMemberProfile()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium items-center gap-2"><i data-lucide="edit-3" class="w-4 h-4"></i> Chỉnh sửa hồ sơ</button>
  </div>
 
- <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-  <div class="h-32 sm:h-44 bg-gradient-to-r from-emerald-600 to-teal-700"></div>
-  <div class="px-6 pb-8">
-   <div class="-mt-14 sm:-mt-16 mb-5"><img id="memberProfileAvatar" src="" alt="Ảnh đại diện thành viên" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border-4 border-white shadow-md bg-white"></div>
-   <div class="space-y-3">
-    <div><h2 id="memberProfileName" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tên thành viên</h2><span id="memberProfileRole" class="inline-block mt-2 bg-emerald-50 text-emerald-700 text-sm px-3 py-1 rounded-full font-medium border border-emerald-200"></span></div>
-    <div class="border-t border-slate-100 pt-5"><h3 class="text-sm font-bold uppercase tracking-wide text-slate-400 mb-2">Giới thiệu</h3><p id="memberProfileBio" class="text-slate-700 leading-7 whitespace-pre-wrap">Chưa có mô tả.</p></div>
-    <p id="memberProfilePermissionNote" class="text-xs text-slate-400 pt-2"></p>
-   </div>
-  </div>
- </div>
-
  <!-- GÓC RIÊNG V3 CHỈ HIỆN TRONG HỒ SƠ TỪNG THÀNH VIÊN -->
  <div id="memberCorner" class="corner-root">
   <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -342,6 +348,17 @@ canvas{image-rendering:pixelated}
    <div class="space-y-2"><label class="block text-sm font-medium text-slate-700">Logo Nhóm / Biểu Tượng</label><div class="flex items-center gap-4"><div id="settingsLogoPreview" class="w-16 h-16 rounded-xl overflow-hidden bg-emerald-500 text-white flex items-center justify-center font-bold text-2xl border">N</div><div class="space-y-1"><input type="file" id="logoFileInput" accept="image/*" class="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700"><p class="text-xs text-slate-400">Chọn ảnh vuông từ máy tính</p></div></div></div>
    <div><label class="block text-sm font-medium text-slate-700 mb-1">Tên Nhóm</label><input type="text" id="settingGroupName" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg"></div>
    <div><label class="block text-sm font-medium text-slate-700 mb-1">Slogan</label><input type="text" id="settingSlogan" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg"></div>
+   <div class="space-y-3 rounded-xl border border-slate-200 p-4">
+    <div><h3 class="font-semibold text-slate-800">Màu giao diện toàn trang</h3><p class="text-xs text-slate-500 mt-1">Áp dụng cho trang chủ, thanh điều hướng và các khung nội dung. Chọn màu tại đây rồi nhấn Lưu Cài Đặt để đồng bộ.</p></div>
+    <div id="siteThemeChoices" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+     <button type="button" class="site-theme-choice rounded-xl p-2 text-left" onclick="chooseSiteTheme(0)" aria-pressed="false"><div class="h-9 rounded-lg mb-2" style="background:linear-gradient(90deg,#B8E0D2 50%,#D8EEE5 50%)"></div><span class="text-xs font-semibold">Mint đậm</span></button>
+     <button type="button" class="site-theme-choice rounded-xl p-2 text-left" onclick="chooseSiteTheme(1)" aria-pressed="false"><div class="h-9 rounded-lg mb-2" style="background:linear-gradient(90deg,#F2B8C6 50%,#F9D9E1 50%)"></div><span class="text-xs font-semibold">Hồng đào</span></button>
+     <button type="button" class="site-theme-choice rounded-xl p-2 text-left" onclick="chooseSiteTheme(2)" aria-pressed="false"><div class="h-9 rounded-lg mb-2" style="background:linear-gradient(90deg,#C8B8E8 50%,#E2D9F3 50%)"></div><span class="text-xs font-semibold">Lavender</span></button>
+     <button type="button" class="site-theme-choice rounded-xl p-2 text-left" onclick="chooseSiteTheme(3)" aria-pressed="false"><div class="h-9 rounded-lg mb-2" style="background:linear-gradient(90deg,#E8C18D 50%,#F4DFC0 50%)"></div><span class="text-xs font-semibold">Caramel</span></button>
+     <button type="button" class="site-theme-choice rounded-xl p-2 text-left" onclick="chooseSiteTheme(4)" aria-pressed="false"><div class="h-9 rounded-lg mb-2" style="background:linear-gradient(90deg,#AFCDEB 50%,#D6E7F7 50%)"></div><span class="text-xs font-semibold">Xanh trời</span></button>
+     <button type="button" class="site-theme-choice rounded-xl p-2 text-left" onclick="chooseSiteTheme(5)" aria-pressed="false"><div class="h-9 rounded-lg mb-2" style="background:linear-gradient(90deg,#B8C99A 50%,#DCE6C9 50%)"></div><span class="text-xs font-semibold">Sage</span></button>
+    </div>
+   </div>
    <div><label class="block text-sm font-medium text-slate-700 mb-1">Môn học</label><input type="text" id="settingTopic" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg"></div>
    <div><label class="block text-sm font-medium text-slate-700 mb-1">Mô Tả Giới Thiệu Nhóm</label><textarea id="settingDescription" rows="4" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg"></textarea></div>
    <div class="pt-2 flex justify-end"><button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-6 py-2.5 rounded-lg text-sm flex items-center gap-2 shadow-md transition"><i data-lucide="check" class="w-4 h-4"></i> Lưu Cài Đặt (Đồng bộ nhóm)</button></div>
@@ -483,6 +500,10 @@ db.ref("webData").on("value",snapshot=>{
 
 function saveDataToFirebase(){db.ref("webData").set(appData)}
 function switchTab(tabId){
+ if(tabId!=="member-profile"){
+  document.body.classList.remove("profile-theme-active");
+  document.body.style.removeProperty("--profile-page-bg");
+ }
  document.querySelectorAll(".tab-content").forEach(el=>el.classList.remove("active"));
  document.querySelectorAll(".nav-btn").forEach(btn=>{
   btn.classList.remove("text-emerald-600","bg-emerald-50");
@@ -493,8 +514,27 @@ function switchTab(tabId){
  if(nav){nav.classList.add("text-emerald-600","bg-emerald-50");nav.classList.remove("text-slate-600")}
 }
 
+const siteThemes=[
+ {name:"Mint đậm",page:"#D8EEE5",surface:"#F7FCF9",soft:"#B8E0D2",border:"#397A68",accent:"#397A68",accent2:"#244C42",text:"#244C42"},
+ {name:"Hồng đào",page:"#F9D9E1",surface:"#FFF9FA",soft:"#F2B8C6",border:"#A94D69",accent:"#A94D69",accent2:"#843B54",text:"#633044"},
+ {name:"Lavender",page:"#E2D9F3",surface:"#FBF9FE",soft:"#C8B8E8",border:"#70569D",accent:"#70569D",accent2:"#554078",text:"#44335F"},
+ {name:"Caramel",page:"#F4DFC0",surface:"#FFFCF6",soft:"#E8C18D",border:"#9B6732",accent:"#9B6732",accent2:"#795024",text:"#5C3B20"},
+ {name:"Xanh trời",page:"#D6E7F7",surface:"#F8FBFF",soft:"#AFCDEB",border:"#4778A8",accent:"#4778A8",accent2:"#355E86",text:"#294766"},
+ {name:"Sage",page:"#DCE6C9",surface:"#FBFDF7",soft:"#B8C99A",border:"#647B3E",accent:"#647B3E",accent2:"#4D622F",text:"#394B25"}
+];
+let selectedSiteTheme=0;
+function applySiteTheme(index){
+ selectedSiteTheme=Math.max(0,Math.min(siteThemes.length-1,Number(index)||0));
+ const t=siteThemes[selectedSiteTheme],root=document.body;
+ Object.entries({"--site-page":t.page,"--site-surface":t.surface,"--site-soft":t.soft,"--site-border":t.border,"--site-accent":t.accent,"--site-accent-2":t.accent2,"--site-text":t.text}).forEach(([k,v])=>root.style.setProperty(k,v));
+ root.classList.add("site-theme-active");
+ document.querySelectorAll(".site-theme-choice").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selectedSiteTheme)));
+}
+function chooseSiteTheme(index){applySiteTheme(index);}
+
 function renderAll(){
  const g=appData.group||DEFAULT_DATA.group;
+ applySiteTheme(g.siteTheme??0);
  document.getElementById("brandNameDisplay").textContent=g.name||"Nhóm Một";
  document.getElementById("brandSloganDisplay").textContent=g.slogan||"";
  document.getElementById("homeGroupName").textContent=g.name||"";
@@ -535,6 +575,7 @@ function renderMembers(){
 function openMemberProfile(index){
  if(!appData.members?.[index])return;
  currentProfileMemberIndex=index;
+ document.body.classList.add("profile-theme-active");
  document.querySelectorAll(".tab-content").forEach(el=>el.classList.remove("active"));
  document.getElementById("tab-member-profile").classList.add("active");
  renderMemberProfile(index);
@@ -545,18 +586,11 @@ function renderMemberProfile(index){
  const member=appData.members?.[index];
  if(!member){closeMemberProfile();return}
  if(!member.corner)member.corner=createDefaultCorner();
- document.getElementById("memberProfileAvatar").src=member.avatar||"";
- document.getElementById("memberProfileName").textContent=member.name||"Chưa đặt tên";
- document.getElementById("memberProfileRole").textContent=member.role||"Thành viên";
- document.getElementById("memberProfileBio").textContent=member.bio||"Chưa có mô tả.";
  document.getElementById("cornerOwnerName").textContent=member.name||"thành viên";
  const canEdit=!!(currentUser&&ADMIN_EMAILS.includes((currentUser.email||"").toLowerCase()));
  const editBtn=document.getElementById("memberProfileEditBtn");
  editBtn.classList.toggle("hidden",!canEdit);
  editBtn.classList.toggle("inline-flex",canEdit);
- document.getElementById("memberProfilePermissionNote").textContent=canEdit
-  ?"Bạn có quyền chỉnh sửa hồ sơ thành viên bằng email quản trị đã được thêm."
-  :"Chỉ các email quản trị được thêm trong danh sách ADMIN_EMAILS mới có quyền chỉnh sửa hồ sơ.";
  cornerRender(member.corner);
 }
 
@@ -565,7 +599,12 @@ function editCurrentMemberProfile(){
  if(currentProfileMemberIndex===null)return;
  openMemberModal(currentProfileMemberIndex);
 }
-function closeMemberProfile(){currentProfileMemberIndex=null;switchTab("home")}
+function closeMemberProfile(){
+ currentProfileMemberIndex=null;
+ document.body.classList.remove("profile-theme-active");
+ document.body.style.removeProperty("--profile-page-bg");
+ switchTab("home");
+}
 
 /* ===================== BÀI TẬP ===================== */
 function renderAssignments(){
@@ -741,18 +780,19 @@ function saveSettings(e){
  appData.group.slogan=document.getElementById("settingSlogan").value;
  appData.group.topic=document.getElementById("settingTopic").value;
  appData.group.description=document.getElementById("settingDescription").value;
+ appData.group.siteTheme=selectedSiteTheme;
  if(currentLogoBase64)appData.group.logo=currentLogoBase64;
  saveDataToFirebase();alert("Đã lưu cài đặt và đồng bộ thành công cho cả nhóm!");
 }
 
 /* ===================== GÓC RIÊNG - NỘI DUNG V3 ===================== */
 const cornerThemes=[
- ["#69b99a","#dff4e9","#edf7f0","#eaf7ee","#cfe5d4","#dcecdf"],
- ["#e8a8b7","#fbe8ed","#fff1f4","#fff0f3","#f0cbd5","#f7dce3"],
- ["#9daee8","#e9edff","#f0f2ff","#edf0ff","#cbd3f3","#dce1fa"],
- ["#d9ad70","#fbf0dc","#fff8eb","#fff6e8","#ead4af","#f4e4c9"],
- ["#b99bd8","#f2eafa","#f8f2fc","#f7f0fb","#ddc9eb","#eadcf3"],
- ["#82b8d5","#e5f3fa","#eef8fd","#eaf6fc","#c7e0ef","#d8ebf5"]
+ ["#69b99a","#dff4e9","#edf7f0","#eaf7ee","#cfe5d4","#dcecdf","#f1f7f3"],
+ ["#e8a8b7","#fbe8ed","#fff1f4","#fff0f3","#f0cbd5","#f7dce3","#fff3f5"],
+ ["#9daee8","#e9edff","#f0f2ff","#edf0ff","#cbd3f3","#dce1fa","#f2f4ff"],
+ ["#d9ad70","#fbf0dc","#fff8eb","#fff6e8","#ead4af","#f4e4c9","#fff8ed"],
+ ["#b99bd8","#f2eafa","#f8f2fc","#f7f0fb","#ddc9eb","#eadcf3","#f8f3fc"],
+ ["#82b8d5","#e5f3fa","#eef8fd","#eaf6fc","#c7e0ef","#d8ebf5","#f1f8fc"]
 ];
 
 const cornerPetArt={
@@ -793,15 +833,22 @@ function cornerLoadState(data){
  cornerSelectedPet=cornerState.petType||"cat";
 }
 
+function cornerApplyTheme(index){
+ const safeIndex=Math.max(0,Math.min(cornerThemes.length-1,Number(index)||0));
+ const theme=cornerThemes[safeIndex];
+ const root=document.getElementById("memberCorner");
+ root.style.setProperty("--ca",theme[0]);
+ root.style.setProperty("--cp",theme[1]);
+ root.style.setProperty("--cpage",theme[2]);
+ root.style.setProperty("--csky",theme[3]);
+ root.style.setProperty("--cground",theme[4]);
+ root.style.setProperty("--cfloor",theme[5]);
+ document.body.style.setProperty("--profile-page-bg",theme[6]||theme[2]);
+}
+
 function cornerRender(data){
  cornerLoadState(data);
- const root=document.getElementById("memberCorner");
- root.style.setProperty("--ca",cornerThemes[cornerSelectedTheme][0]);
- root.style.setProperty("--cp",cornerThemes[cornerSelectedTheme][1]);
- root.style.setProperty("--cpage",cornerThemes[cornerSelectedTheme][2]);
- root.style.setProperty("--csky",cornerThemes[cornerSelectedTheme][3]);
- root.style.setProperty("--cground",cornerThemes[cornerSelectedTheme][4]);
- root.style.setProperty("--cfloor",cornerThemes[cornerSelectedTheme][5]);
+ cornerApplyTheme(cornerSelectedTheme);
 
  document.getElementById("cornerCover").style.backgroundImage=cornerState.cover?`url("${cornerState.cover}")`:"";
  document.getElementById("cornerAvatar").src=cornerState.avatar||"";
@@ -873,7 +920,12 @@ function cornerBuildControls(){
   const b=document.createElement("button");
   b.className="c-swatch"+(i===cornerSelectedTheme?" sel":"");
   b.style.background=t[0];b.title="Màu "+(i+1);
-  b.onclick=()=>{cornerSelectedTheme=i;cornerState.theme=i;cornerBuildControls()};
+  b.onclick=()=>{
+   cornerSelectedTheme=i;
+   cornerState.theme=i;
+   cornerApplyTheme(i);
+   cornerBuildControls();
+  };
   swatches.appendChild(b);
  });
 
